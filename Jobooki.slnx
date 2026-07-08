@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/01-Domain/">
+    <Project Path="Jobooki.Domain/Jobooki.Domain.csproj" />
+  </Folder>
+  <Folder Name="/02-Persistence/">
+    <Project Path="Jobooki.Persistence/Jobooki.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/03-Infrastructure/">
+    <Project Path="Jobooki.Infrastructure/Jobooki.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/04-Application/">
+    <Project Path="Jobooki.Application/Jobooki.Application.csproj" />
+  </Folder>
+  <Folder Name="/05-Api/">
+    <Project Path="Jobooki.Api/Jobooki.Api.csproj" />
+  </Folder>
+</Solution>

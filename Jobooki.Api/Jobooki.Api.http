@@ -1,0 +1,6 @@
+@Jobooki.Api_HostAddress = http://localhost:5147
+
+GET {{Jobooki.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
