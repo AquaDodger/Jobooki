@@ -19,10 +19,20 @@ public class Job : BaseEntity
     public DateTime Deadline { get; private set; }
     public EmploymentType EmploymentType { get; set; }
     public JobStatus Status { get; set; }
-    public Guid EmployerId { get; set; }
-    public User Employer { get; set; }
+    public Guid CompanyId { get; set; }
+
+    public Company Company { get; set; }
     public List<JobSkill> JobSkills { get; set; } = new();
     public List<Application> Applications { get; set; } = new();
+    public Guid CompanyBranchId { get; set; }
+    public CompanyBranch CompanyBranch { get; set; }
+
+    public Guid CategoryId { get; set; }
+    public Category Category { get; set; }
+
+    public JobPackage Package { get; set; }
+
+    public Order? Order { get; set; }
 
     public override void Validate()
     {

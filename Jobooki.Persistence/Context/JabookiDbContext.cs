@@ -13,7 +13,7 @@ public class JobookiDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid
     }
     
     public DbSet<Job> Jobs => Set<Job>();
-    public DbSet<Application> Applications => Set<Application>();
+    public DbSet<Domain.Entities.Application> Applications => Set<Domain.Entities.Application>();
     public DbSet<Resume> Resumes => Set<Resume>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<Skill> Skills => Set<Skill>();
@@ -22,10 +22,16 @@ public class JobookiDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid
     public DbSet<Province> Provinces => Set<Province>();
     public DbSet<City> Cities => Set<City>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Company> Companies => Set<Company>();
+    public DbSet<CompanyBranch> CompanyBranches => Set<CompanyBranch>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<Payment> Payments => Set<Payment>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        
     }
 }

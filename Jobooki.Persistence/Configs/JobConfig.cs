@@ -26,14 +26,27 @@ public class JobConfig : IEntityTypeConfiguration<Job>
         builder.Property(x => x.EmploymentType)
             .IsRequired();
         
-        builder.HasOne(x => x.Employer)
-            .WithMany(x => x.Jobs)
-            .HasForeignKey(x => x.EmployerId)
-            .OnDelete(DeleteBehavior.Restrict);
-        
         builder.HasIndex(x => x.Title);
         
         builder.Property(x => x.Deadline)
             .IsRequired();
+        
+        builder.Property(x => x.Package)
+            .HasDefaultValue(JobPackage.Free);
+
+        builder.HasOne(x => x.CompanyBranch)
+            .WithMany(x => x.Jobs)
+            .HasForeignKey(x => x.CompanyBranchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Category)
+            .WithMany(x => x.Jobs)
+            .HasForeignKey(x => x.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        builder.HasOne(x => x.Company)
+            .WithMany(x => x.Jobs)
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

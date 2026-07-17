@@ -8,12 +8,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Jobooki.Domain\Jobooki.Domain.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="DTOs\" />
-      <Folder Include="Interfaces\" />
-      <Folder Include="Services\" />
+      <ProjectReference Include="..\Jobooki.Infrastructure\Jobooki.Infrastructure.csproj" />
+      <ProjectReference Include="..\Jobooki.Persistence\Jobooki.Persistence.csproj" />
     </ItemGroup>
 
 </Project>

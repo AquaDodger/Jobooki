@@ -15,9 +15,7 @@ public class UserConfig : IEntityTypeConfiguration<User>
         builder.Property(x => x.LastName)
             .IsRequired()
             .HasMaxLength(40);
-
-        builder.Property(x => x.Role)
-            .IsRequired();
+        
 
         builder.HasOne(x => x.Province)
             .WithMany(x => x.Users)
@@ -38,5 +36,19 @@ public class UserConfig : IEntityTypeConfiguration<User>
         
         builder.HasIndex(x => x.Email)
             .IsUnique();
+        
+        builder.Property(x => x.BirthDate)
+            .HasColumnType("date")
+            .IsRequired();
+        
+        builder.HasOne(x => x.Company)
+            .WithMany(x => x.Employers)
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
+        builder.HasOne(x => x.Company)
+            .WithMany(x => x.Employers)
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
