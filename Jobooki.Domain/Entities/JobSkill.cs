@@ -4,6 +4,8 @@ namespace Jobooki.Domain.Entities;
 
 public class JobSkill : BaseEntity
 {
+    //جدول واسط بین Job و Skill
+    //m - m
     public Guid JobId { get; set; }
     
     public Guid SkillId { get; set; }

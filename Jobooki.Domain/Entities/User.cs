@@ -1,4 +1,5 @@
-﻿using Jobooki.Domain.Enums;
+﻿using Jobooki.Domain.Constants;
+using Jobooki.Domain.Enums;
 using Jobooki.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,7 +16,8 @@ public sealed class User : IdentityUser<Guid>, IAuditableEntity
         string lastName,
         string email,
         string phoneNumber,
-        UserRole role)
+        DateOnly birthDate
+        )
     {
         FirstName = firstName;
         LastName = lastName;
@@ -24,29 +26,37 @@ public sealed class User : IdentityUser<Guid>, IAuditableEntity
         UserName = email;
 
         PhoneNumber = phoneNumber;
-
-        Role = role;
+        BirthDate = birthDate;
+      
 
         Validate();
     }
-    
+
+    public User(string dtoFirstName, string dtoLastName, string dtoEmail, string dtoPhoneNumber) 
+    {
+        throw new NotImplementedException();
+    }
+
     public string FirstName { get; set; }
     public string LastName { get; set; }
     public string FullName => $"{FirstName} {LastName}";
+    public DateOnly BirthDate { get; set; }
     public Guid? ProvinceId { get; set; }
     public Guid? CityId { get; set; }
     public Province? Province { get; set; }
     public City? City { get; set; }
-    public UserRole Role { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ModifiedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
     public bool IsDeleted { get; set; }
+    public bool IsApproved { get; set; } = false;
     public List<Job> Jobs { get; private set; } = new();
     public List<Resume> Resumes { get; private set; } = new();
     public List<Application> Applications { get; private set; } = new();
     public List<UserSkill> UserSkills { get; private set; } = new();
     public List<Notification> Notifications { get; private set; } = new();
+    public Guid? CompanyId { get; set; }
+    public Company? Company { get; set; }
 
     private void Validate()
     {

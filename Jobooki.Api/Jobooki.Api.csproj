@@ -21,8 +21,4 @@
       <ProjectReference Include="..\Jobooki.Persistence\Jobooki.Persistence.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Controllers\" />
-    </ItemGroup>
-
 </Project>

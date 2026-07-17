@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Jobooki.Persistence.Configs;
 
-public class ApplicationConfig : IEntityTypeConfiguration<Application>
+public class ApplicationConfig : IEntityTypeConfiguration<Domain.Entities.Application>
 {
-    public void Configure(EntityTypeBuilder<Application> builder)
+    public void Configure(EntityTypeBuilder<Domain.Entities.Application> builder)
     {
         builder.Property(x => x.Description)
             .HasMaxLength(1000);
