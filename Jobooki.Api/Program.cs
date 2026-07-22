@@ -31,38 +31,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen(options =>
+builder.Services.AddSwaggerGen(opt =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
+    opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Title = "Jobooki API",
-        Version = "v1"
-    });
-
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
         Type = SecuritySchemeType.Http,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description = "JWT Authorization header using the Bearer scheme.\n\nExample: Bearer eyJhbGciOiJIUzI1Ni..."
+        Description = "Enter your JWT Bearer token",
+        In = ParameterLocation.Header
     });
-
-    /*options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    opt.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            new List<string>()
-        }
-    });*/
+        [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
+    });
 });
 
 builder.Services
