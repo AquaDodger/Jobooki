@@ -34,7 +34,7 @@ public class ApplicationService(
         await applicationRepository.SaveChangesAsync();
     }
 
-    public async Task<List<ApplicationDto>> GetMyApplicationsAsync(Guid userId)
+    public async Task<List<ApplicationDto>> GetUserApplicationsAsync(Guid userId)
     {
         var applications = await applicationRepository.GetUserApplicationsAsync(userId);
 
@@ -47,11 +47,7 @@ public class ApplicationService(
             x.CreatedAt
         )).ToList();
     }
-
-    public async Task<List<ApplicationDto>> GetCompanyApplicationsAsync(Guid employerId)
-    {
-        throw new NotImplementedException();
-    }
+    
 
 
     public async Task ChangeStatusAsync(
@@ -73,7 +69,7 @@ public class ApplicationService(
         await applicationRepository.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(Guid userId, Guid applicationId)
+    public async Task CancelAsync(Guid userId, Guid applicationId)
     {
         var application = await applicationRepository.GetByIdAsync(applicationId);
 
@@ -83,7 +79,52 @@ public class ApplicationService(
         if (application.UserId != userId)
             throw new Exception("Access denied.");
 
-        await applicationRepository.DeleteAsync(applicationId);
+        if (application.Status != ApplicationStatus.Pending)
+            throw new Exception("Only pending applications can be cancelled.");
+
+        application.Status = ApplicationStatus.Cancelled;
+
+        await applicationRepository.UpdateAsync(application);
         await applicationRepository.SaveChangesAsync();
+    }
+    
+    public async Task<List<ApplicationDto>> GetEmployerApplicationsAsync(Guid employerId)
+    {
+        var applications = await applicationRepository.GetEmployerApplicationsAsync(employerId);
+
+        var result = new List<ApplicationDto>();
+
+        foreach (var application in applications)
+        {
+            result.Add(new ApplicationDto(
+                application.Id,
+                application.JobId,
+                application.UserId,
+                application.ResumeId,
+                application.Status,
+                application.CreatedAt));
+        }
+
+        return result;
+    }
+    public async Task<ApplicationDto> GetDetailsAsync(
+        Guid userId,
+        Guid applicationId)
+    {
+        var application =
+            await applicationRepository.GetUserApplicationByIdAsync(
+                applicationId,
+                userId);
+
+        if (application is null)
+            throw new Exception("Application not found.");
+
+        return new ApplicationDto(
+            application.Id,
+            application.JobId,
+            application.UserId,
+            application.ResumeId,
+            application.Status,
+            application.CreatedAt);
     }
 }

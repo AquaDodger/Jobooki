@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Jobooki.Application.DTOs.Company;
 using Jobooki.Application.Interfaces;
+using Jobooki.Domain.Common;
 using Jobooki.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,21 +22,19 @@ public class CompanyController : ControllerBase
         _companyService = companyService;
     }
 
-    [HttpGet("Get")]
-    public async Task<IActionResult> GetCompany()
+    [HttpGet]
+    public async Task<IActionResult> GetCompanyProfile()
     {
         var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await _companyService.GetCompanyAsync(employerId);
-        return Ok(result);
+        var result = await _companyService.GetCompanyProfileAsync(employerId);
+        return Ok(ApiResponse<CompanyDto>.Ok(result));
     }
 
     [HttpPut]
     public async Task<IActionResult> Update(UpdateCompanyDto dto)
     {
         var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
         await _companyService.UpdateCompanyAsync(employerId, dto);
-
-        return NoContent();
+        return Ok(ApiResponse<string>.Ok("Success"));
     }
 }

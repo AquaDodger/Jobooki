@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Jobooki.Application.DTOs.Auth;
 using Jobooki.Application.Interfaces;
+using Jobooki.Domain.Common;
 using Jobooki.Domain.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +23,7 @@ public class AuthController : ControllerBase
     [HttpPost("register-jobseeker")]
     public async Task<IActionResult> RegisterJobSeeker(RegisterJobSeekerDto dto)
     {
-        return Ok(await _authService.RegisterCandidateAsync(dto));
+        return Ok(await _authService.RegisterJobSeekerAsync(dto));
     }
 
     [HttpPost("register-employer")]
@@ -38,10 +39,25 @@ public class AuthController : ControllerBase
     }
 
     [Authorize(Roles = AppRoles.Admin)]
-    [HttpPatch("approve/{userId:guid}")]
+    [HttpPatch("{userId:guid}/approve")]
     public async Task<IActionResult> Approve(Guid userId)
     {
         await _authService.ApproveEmployerAsync(userId);
-        return NoContent();
+        return Ok(ApiResponse<string>.Ok("Success"));
+    }
+    
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(
+        RefreshTokenRequestDto dto)
+    {
+        return Ok(await _authService.RefreshAsync(dto.RefreshToken));
+    }
+    
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(
+        RefreshTokenRequestDto dto)
+    {
+        await _authService.LogoutAsync(dto.RefreshToken);
+        return Ok(ApiResponse<string>.Ok("Success"));
     }
 }

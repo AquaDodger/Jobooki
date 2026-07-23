@@ -57,24 +57,33 @@ public class ApplicationRepository(JobookiDbContext context) : IApplicationRepos
         return Task.CompletedTask;
     }
 
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync( Guid applicationId)
     {
-        var application = await GetByIdAsync(id);
+        var application = await GetByIdAsync(applicationId);
         if (application is null)
             return;
 
         application.SetAsDeleted();
         context.Applications.Update(application);
     }
+    
 
     public async Task SaveChangesAsync()
     {
         await context.SaveChangesAsync();
     }
-
-    public List<ApplicationDto> GetCompanyApplicationsAsync(Guid employerId)
+    
+    public async Task<Domain.Entities.Application?> GetUserApplicationByIdAsync(
+        Guid applicationId,
+        Guid userId)
     {
-        throw new NotImplementedException();
+        return await context.Applications
+            .Include(x => x.Job)
+            .Include(x => x.Resume)
+            .FirstOrDefaultAsync(x =>
+                x.Id == applicationId &&
+                x.UserId == userId &&
+                !x.IsDeleted);
     }
 }
 

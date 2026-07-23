@@ -13,7 +13,7 @@ public class CompanyService : ICompanyService
         _companyRepository = companyRepository;
     }
 
-    public async Task<CompanyDto> GetCompanyAsync(Guid employerId)
+    public async Task<CompanyDto> GetCompanyProfileAsync(Guid employerId)
     {
         var company = await _companyRepository.GetByEmployerIdAsync(employerId);
 

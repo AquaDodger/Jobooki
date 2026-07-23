@@ -1,4 +1,5 @@
 ﻿using Jobooki.Domain.Entities;
+using Jobooki.Domain.Enums;
 using Jobooki.Persistence.Context;
 using Jobooki.Persistence.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -56,5 +57,64 @@ public class JobRepository : IJobRepository
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();
+    }
+    
+    public async Task<List<Job>> GetAllActiveJobsAsync()
+    {
+        return await _context.Jobs
+            .Include(x => x.Category)
+            .Include(x => x.Company)
+            .Include(x => x.CompanyBranch)
+            .Where(x =>
+                !x.IsDeleted &&
+                x.Status == JobStatus.Active)
+            .ToListAsync();
+    }
+    
+    public async Task<List<Job>> SearchAsync(
+        string? title,
+        EmploymentType? employmentType,
+        Guid? categoryId,
+        decimal? minSalary,
+        decimal? maxSalary,
+        int page,
+        int pageSize)
+    {
+        IQueryable<Job> query = _context.Jobs
+            .Include(x => x.Category)
+            .Include(x => x.Company)
+            .Include(x => x.CompanyBranch)
+            .Where(x =>
+                !x.IsDeleted &&
+                x.Status == JobStatus.Active);
+
+        if (!string.IsNullOrWhiteSpace(title))
+            query = query.Where(x => x.Title.Contains(title));
+
+        if (employmentType.HasValue)
+            query = query.Where(x => x.EmploymentType == employmentType);
+
+        if (categoryId.HasValue)
+            query = query.Where(x => x.CategoryId == categoryId);
+
+        if (minSalary.HasValue)
+            query = query.Where(x => x.Salary >= minSalary);
+
+        if (maxSalary.HasValue)
+            query = query.Where(x => x.Salary <= maxSalary);
+
+        return await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+    }
+    public IQueryable<Job> Search()
+    {
+        return _context.Jobs
+            .Where(x => !x.IsDeleted && x.Status == JobStatus.Active)
+            .Include(x => x.Company)
+            .Include(x => x.CompanyBranch)
+            .ThenInclude(x => x.City)
+            .Include(x => x.Category);
     }
 }

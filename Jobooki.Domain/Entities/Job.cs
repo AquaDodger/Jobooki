@@ -5,6 +5,10 @@ namespace Jobooki.Domain.Entities;
 
 public class Job : BaseEntity
 {
+    public Job()
+    {
+        
+    }
     public Job(string title, string description, decimal salary, DateTime deadline)
     {
         Salary = salary;
@@ -38,5 +42,25 @@ public class Job : BaseEntity
     {
         if (Deadline <= DateTime.UtcNow)
             throw new ArgumentException("Deadline must be in the future.");
+        if (string.IsNullOrWhiteSpace(Title))
+            throw new ArgumentException("Title is required.");
+
+        if (string.IsNullOrWhiteSpace(Description))
+            throw new ArgumentException("Description is required.");
+
+        if (Salary < 0)
+            throw new ArgumentException("Salary cannot be negative.");
+
+        if (Deadline <= DateTime.UtcNow)
+            throw new ArgumentException("Deadline must be in the future.");
+
+        if (CompanyId == Guid.Empty)
+            throw new ArgumentException("CompanyId is required.");
+
+        if (CompanyBranchId == Guid.Empty)
+            throw new ArgumentException("CompanyBranchId is required.");
+
+        if (CategoryId == Guid.Empty)
+            throw new ArgumentException("CategoryId is required.");
     }
 }

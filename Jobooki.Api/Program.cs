@@ -28,40 +28,60 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+// =========================
+// Swagger
+// =========================
+
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen(opt =>
+
+builder.Services.AddSwaggerGen(options =>
 {
-    opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
+        Name = "Authorization",
         Type = SecuritySchemeType.Http,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        Description = "Enter your JWT Bearer token",
-        In = ParameterLocation.Header
+        In = ParameterLocation.Header,
+        Description = "Enter JWT Token. Example: Bearer eyJhbGciOiJIUzI1NiIs..."
     });
-    opt.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference("Bearer", doc)] = []
-    });
-});
+
+    options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement 
+        { [new OpenApiSecuritySchemeReference("Bearer", doc)] = [] }); });
+
+// =========================
+// Controllers
+// =========================
 
 builder.Services
     .AddControllers()
     .AddApplicationPart(typeof(Program).Assembly);
 
-var sqlConnectionString = builder.Configuration.GetConnectionString("SqlServerDB");
+// =========================
+// Database
+// =========================
 
+var sqlConnectionString =
+    builder.Configuration.GetConnectionString("SqlServerDB");
 
 builder.Services.AddDbContext<JobookiDbContext>(options =>
 {
     options.UseSqlServer(sqlConnectionString);
 });
 
-var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
+// =========================
+// JWT
+// =========================
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("Jwt"));
+
+var jwt = builder.Configuration
+    .GetSection("Jwt")
+    .Get<JwtSettings>();
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -78,11 +98,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(jwt.Secret))
         };
     });
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(AppPolicies.ApprovedEmployer,
-        policy => policy.RequireClaim(AppClaims.IsApproved, "True"));
+        policy =>
+        {
+            policy.RequireClaim(
+                AppClaims.IsApproved,
+                "True");
+        });
 });
+
+// =========================
+// Identity
+// =========================
 
 builder.Services
     .AddIdentity<User, IdentityRole<Guid>>(options =>
@@ -94,13 +124,16 @@ builder.Services
         options.Password.RequireNonAlphanumeric = false;
 
         options.Lockout.MaxFailedAccessAttempts = 5;
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Lockout.DefaultLockoutTimeSpan =
+            TimeSpan.FromMinutes(15);
     })
     .AddEntityFrameworkStores<JobookiDbContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddScoped<ICompanyRepository, CompanyRepository>();
-builder.Services.AddScoped<ICompanyService, CompanyService>();
+// =========================
+// Dependency Injection
+// =========================
+
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
@@ -113,14 +146,42 @@ builder.Services.AddScoped<IJobService, JobService>();
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
-builder.Services.AddTransient<LoggingMiddleware>();
-builder.Services.AddTransient<GlobalExceptionHandlerMiddleware>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddScoped<IJobSeekerRepository, JobSeekerRepository>();
+builder.Services.AddScoped<IJobSeekerService, JobSeekerService>();
+builder.Services.AddScoped<IResumeRepository, ResumeRepository>();
+builder.Services.AddScoped<IJobSeekerService, JobSeekerService>();
+builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
 
-builder.Services.Configure<JwtSettings>(
-    builder.Configuration.GetSection("Jwt"));
+
+builder.Services.AddTransient<LoggingMiddleware>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// =========================
+// Pipeline
+// =========================
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+
+    string[] roles =
+    {
+        AppRoles.Admin,
+        AppRoles.Employer,
+        AppRoles.JobSeeker
+    };
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            await roleManager.CreateAsync(new IdentityRole<Guid>(role));
+        }
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -129,6 +190,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseHttpsRedirection();
+
+app.UseRouting();
+
 app.UseMiddleware<LoggingMiddleware>();
 
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
@@ -136,12 +202,6 @@ app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 app.UseAuthentication();
 
 app.UseAuthorization();
-app.UseHttpsRedirection();
-app.UseRouting();
-app.UseAuthentication();
-
-app.UseAuthorization();
-
 
 app.MapControllers();
 

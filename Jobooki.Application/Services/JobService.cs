@@ -1,8 +1,9 @@
-﻿using Jobooki.Application.DTOs.Job;
-using Jobooki.Application.Interfaces;
+﻿using Jobooki.Application.Interfaces;
 using Jobooki.Domain.Entities;
 using Jobooki.Domain.Enums;
+using Jobooki.Persistence.DTOs.Job;
 using Jobooki.Persistence.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Jobooki.Application.Services;
 
@@ -68,7 +69,7 @@ public class JobService : IJobService
         await _jobRepository.SaveChangesAsync();
     }
 
-    public async Task<List<JobDto>> GetMyJobsAsync(Guid employerId)
+    public async Task<List<JobDto>> GetEmployerJobs(Guid employerId)
     {
         var jobs = await _jobRepository.GetEmployerJobsAsync(employerId);
 
@@ -82,7 +83,7 @@ public class JobService : IJobService
             x.Status)).ToList();
     }
 
-    public async Task<JobDto> GetDetailsAsync(Guid jobId)
+    public async Task<JobDto> GetJobDetailsAsync(Guid jobId)
     {
         var job = await _jobRepository.GetByIdAsync(jobId);
 
@@ -116,5 +117,60 @@ public class JobService : IJobService
 
         await _jobRepository.UpdateAsync(job);
         await _jobRepository.SaveChangesAsync();
+    }
+    
+    public async Task<List<JobListDto>> GetActiveJobsAsync()
+    {
+        var jobs = await _jobRepository.GetAllActiveJobsAsync();
+
+        return jobs.Select(x => new JobListDto(
+            x.Id,
+            x.Title,
+            x.Salary,
+            x.EmploymentType,
+            x.Company.Name,
+            x.CompanyBranch.City.Name,
+            x.Deadline
+        )).ToList();
+    }
+    
+    public async Task<List<JobListDto>> SearchAsync(JobSearchDto dto)
+    {
+        var query = _jobRepository.Search();
+
+        if (!string.IsNullOrWhiteSpace(dto.Title))
+            query = query.Where(x =>
+                x.Title.Contains(dto.Title));
+
+        if (dto.CategoryId.HasValue)
+            query = query.Where(x =>
+                x.CategoryId == dto.CategoryId);
+
+        if (dto.CityId.HasValue)
+            query = query.Where(x =>
+                x.CompanyBranch.CityId == dto.CityId);
+
+        if (dto.EmploymentType.HasValue)
+            query = query.Where(x =>
+                x.EmploymentType == dto.EmploymentType);
+
+        if (dto.MinSalary.HasValue)
+            query = query.Where(x =>
+                x.Salary >= dto.MinSalary);
+
+        if (dto.MaxSalary.HasValue)
+            query = query.Where(x =>
+                x.Salary <= dto.MaxSalary);
+
+        return await query
+            .Select(x => new JobListDto(
+                x.Id,
+                x.Title,
+                x.Salary,
+                x.EmploymentType,
+                x.Company.Name,
+                x.CompanyBranch.City.Name,
+                x.Deadline))
+            .ToListAsync();
     }
 }

@@ -4,6 +4,11 @@ namespace Jobooki.Domain.Entities;
 
 public class Province : BaseEntity
 {
+    public Province()
+    {
+    }
+    public Province(Guid id)
+    {}
     public Province(string name)
     {
         Name = name;
@@ -15,6 +20,7 @@ public class Province : BaseEntity
     
     public override void Validate()
     {
-        
+        if (string.IsNullOrWhiteSpace(Name))
+            throw new ArgumentException("Province name is required.");
     }
 }

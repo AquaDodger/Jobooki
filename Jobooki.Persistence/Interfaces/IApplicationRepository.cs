@@ -17,8 +17,8 @@ public interface IApplicationRepository
 
     Task UpdateAsync(Domain.Entities.Application application);
 
-    Task DeleteAsync(Guid id);
+    Task DeleteAsync( Guid applicationId);
 
     Task SaveChangesAsync();
-    List<ApplicationDto> GetCompanyApplicationsAsync(Guid employerId);
+    Task<Domain.Entities.Application?> GetUserApplicationByIdAsync(Guid applicationId, Guid userId);
 }

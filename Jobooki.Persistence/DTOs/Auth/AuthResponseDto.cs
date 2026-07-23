@@ -2,6 +2,7 @@
 
 public record AuthResponseDto(
     bool IsSuccess,
-    string? Token,
+    string? AccessToken,
+    string? RefreshToken,
     string Message
 );

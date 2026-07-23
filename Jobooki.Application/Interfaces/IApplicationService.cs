@@ -7,8 +7,9 @@ namespace Jobooki.Application.Interfaces;
 public interface IApplicationService
 {
     public Task ApplyAsync(Guid applicantId, CreateApplicationDto dto);
-    public Task<List<ApplicationDto>> GetMyApplicationsAsync(Guid applicantId);
-    public Task<List<ApplicationDto>> GetCompanyApplicationsAsync(Guid employerId);
+    public Task<List<ApplicationDto>> GetUserApplicationsAsync(Guid applicantId);
     public Task ChangeStatusAsync(Guid employerId, Guid applicationId, ApplicationStatus status);
-    public Task DeleteAsync(Guid applicantId, Guid applicationId);
+    public Task CancelAsync(Guid applicantId, Guid applicationId);
+    public Task<List<ApplicationDto>> GetEmployerApplicationsAsync(Guid employerId);
+    public Task<ApplicationDto> GetDetailsAsync(Guid userId, Guid applicationId);
 }
