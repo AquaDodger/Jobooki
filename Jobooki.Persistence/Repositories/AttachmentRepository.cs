@@ -27,12 +27,10 @@ public class AttachmentRepository : IAttachmentRepository
     public async Task DeleteAsync(Guid id)
     {
         var attachment = await _context.Attachments.FindAsync(id);
-
         if (attachment == null)
             return;
-
+        
         attachment.SetAsDeleted();
-
         _context.Attachments.Update(attachment);
     }
 
