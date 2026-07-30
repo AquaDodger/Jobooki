@@ -4,11 +4,13 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using Jobooki.Api.Configs;
+using Jobooki.Api.Filters;
 using Jobooki.Api.Middlewares;
 using Jobooki.Application.Interfaces;
 using Jobooki.Application.Services;
 using Jobooki.Domain.Constants;
 using Jobooki.Domain.Entities;
+using Jobooki.Domain.Settings;
 using Jobooki.Infrastructure.Security;
 using Jobooki.Infrastructure.Services;
 using Jobooki.Persistence.Context;
@@ -53,8 +55,10 @@ builder.Services.AddSwaggerGen(options =>
 // Controllers
 // =========================
 
-builder.Services
-    .AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<ApiResponseFilter>();
+    })
     .AddApplicationPart(typeof(Program).Assembly);
 
 // =========================
@@ -151,9 +155,19 @@ builder.Services.AddScoped<IJobSeekerRepository, JobSeekerRepository>();
 builder.Services.AddScoped<IResumeRepository, ResumeRepository>();
 builder.Services.AddScoped<IJobSeekerService, JobSeekerService>();
 builder.Services.AddScoped<IAttachmentRepository, AttachmentRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IEmailService, EmailService>();
+
+builder.Services.AddScoped<ApiResponseFilter>();
 
 builder.Services.AddTransient<GlobalExceptionHandlerMiddleware>();
 builder.Services.AddTransient<LoggingMiddleware>();
+
+builder.Services.Configure<EmailSettings>(
+    builder.Configuration.GetSection("Email"));
+
+
 
 var app = builder.Build();
 

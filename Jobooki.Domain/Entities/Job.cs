@@ -37,6 +37,10 @@ public class Job : BaseEntity
     public JobPackage Package { get; set; }
 
     public Order? Order { get; set; }
+    
+    public bool IsFeatured { get; set; }
+
+    public DateTime? FeaturedUntil { get; set; }
 
     public override void Validate()
     {

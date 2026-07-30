@@ -48,5 +48,11 @@ public class JobConfig : IEntityTypeConfiguration<Job>
             .WithMany(x => x.Jobs)
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
+        
+        builder.Property(x => x.IsFeatured)
+            .HasDefaultValue(false);
+
+        builder.Property(x => x.FeaturedUntil)
+            .IsRequired(false);
     }
 }

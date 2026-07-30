@@ -29,7 +29,7 @@ public class ApplicationConfig : IEntityTypeConfiguration<Domain.Entities.Applic
         builder.HasIndex(x => new
             {
                 x.UserId,
-               
+                x.JobId
             })
             .IsUnique();
     }

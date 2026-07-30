@@ -65,20 +65,17 @@ public class JobRepository : IJobRepository
             .Include(x => x.Category)
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .Where(x =>
-                !x.IsDeleted &&
-                x.Status == JobStatus.Active)
+            .Where(x => x.Status == JobStatus.Active)
+            .OrderByDescending(x =>
+                x.IsFeatured &&
+                x.FeaturedUntil != null &&
+                x.FeaturedUntil > DateTime.UtcNow)
+            .ThenByDescending(x => x.CreatedAt)
             .ToListAsync();
     }
     
-    public async Task<List<Job>> SearchAsync(
-        string? title,
-        EmploymentType? employmentType,
-        Guid? categoryId,
-        decimal? minSalary,
-        decimal? maxSalary,
-        int page,
-        int pageSize)
+    public async Task<List<Job>> SearchAsync(string? title, EmploymentType? employmentType,
+        Guid? categoryId, decimal? minSalary, decimal? maxSalary, int page, int pageSize)
     {
         IQueryable<Job> query = _context.Jobs
             .Include(x => x.Category)
@@ -102,7 +99,10 @@ public class JobRepository : IJobRepository
 
         if (maxSalary.HasValue)
             query = query.Where(x => x.Salary <= maxSalary);
-
+        
+        query = query
+            .OrderByDescending(x => x.IsFeatured && x.FeaturedUntil != null && x.FeaturedUntil > DateTime.UtcNow)
+            .ThenByDescending(x => x.CreatedAt);
         return await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -111,10 +111,32 @@ public class JobRepository : IJobRepository
     public IQueryable<Job> Search()
     {
         return _context.Jobs
-            .Where(x => !x.IsDeleted && x.Status == JobStatus.Active)
+            .Where(x => x.Status == JobStatus.Active)
+            .OrderByDescending(x => x.IsFeatured && x.FeaturedUntil != null && x.FeaturedUntil > DateTime.UtcNow)
+            .ThenByDescending(x => x.CreatedAt)
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
             .ThenInclude(x => x.City)
             .Include(x => x.Category);
+    }
+    
+    public async Task<List<Job>> GetAllIncludingDeletedAsync()
+    {
+        return await _context.Jobs
+            .IgnoreQueryFilters()
+            .Include(x => x.Company)
+            .Include(x => x.CompanyBranch)
+            .Include(x => x.Category)
+            .ToListAsync();
+    }
+
+    public async Task<Job?> GetByIdIncludingDeletedAsync(Guid id)
+    {
+        return await _context.Jobs
+            .IgnoreQueryFilters()
+            .Include(x => x.Company)
+            .Include(x => x.CompanyBranch)
+            .Include(x => x.Category)
+            .FirstOrDefaultAsync(x => x.Id == id);
     }
 }

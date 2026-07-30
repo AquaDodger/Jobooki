@@ -2,7 +2,7 @@
 
 namespace Jobooki.Domain.Common;
 
-public abstract class BaseEntity : IAuditableEntity
+public abstract class BaseEntity : IAuditableEntity, ISoftDelete
 {
     public Guid Id { get; private set; } = new SequentialGuid.SequentialGuid();
 

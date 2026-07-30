@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Jobooki.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class Init : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -434,6 +434,8 @@ namespace Jobooki.Persistence.Migrations
                     CompanyBranchId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Package = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
+                    IsFeatured = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    FeaturedUntil = table.Column<DateTime>(type: "datetime2", nullable: true),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ModifiedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -630,9 +632,9 @@ namespace Jobooki.Persistence.Migrations
                 column: "ResumeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Applications_UserId",
+                name: "IX_Applications_UserId_JobId",
                 table: "Applications",
-                column: "UserId",
+                columns: new[] { "UserId", "JobId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(

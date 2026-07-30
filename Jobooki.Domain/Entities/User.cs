@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using Jobooki.Domain.Common;
 using Jobooki.Domain.Constants;
 using Jobooki.Domain.Enums;
 using Jobooki.Domain.Interfaces;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Jobooki.Domain.Entities;
 
-public sealed class User : IdentityUser<Guid>, IAuditableEntity
+public sealed class User : IdentityUser<Guid>, IAuditableEntity, ISoftDelete
 {
     public User()
     {

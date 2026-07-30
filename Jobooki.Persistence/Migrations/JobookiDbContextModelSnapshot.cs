@@ -62,7 +62,7 @@ namespace Jobooki.Persistence.Migrations
 
                     b.HasIndex("ResumeId");
 
-                    b.HasIndex("UserId")
+                    b.HasIndex("UserId", "JobId")
                         .IsUnique();
 
                     b.ToTable("Applications");
@@ -318,8 +318,16 @@ namespace Jobooki.Persistence.Migrations
                     b.Property<int>("EmploymentType")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("FeaturedUntil")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsFeatured")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");

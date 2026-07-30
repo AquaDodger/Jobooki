@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Jobooki.Persistence.Migrations
 {
     [DbContext(typeof(JobookiDbContext))]
-    [Migration("20260723192155_Init")]
-    partial class Init
+    [Migration("20260730212304_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -65,7 +65,7 @@ namespace Jobooki.Persistence.Migrations
 
                     b.HasIndex("ResumeId");
 
-                    b.HasIndex("UserId")
+                    b.HasIndex("UserId", "JobId")
                         .IsUnique();
 
                     b.ToTable("Applications");
@@ -321,8 +321,16 @@ namespace Jobooki.Persistence.Migrations
                     b.Property<int>("EmploymentType")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("FeaturedUntil")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsFeatured")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<DateTime?>("ModifiedAt")
                         .HasColumnType("datetime2");

@@ -26,4 +26,8 @@ public interface IJobRepository
         int page,
         int pageSize);
     IQueryable<Job> Search();
+    
+    Task<List<Job>> GetAllIncludingDeletedAsync();
+
+    Task<Job?> GetByIdIncludingDeletedAsync(Guid id);
 }

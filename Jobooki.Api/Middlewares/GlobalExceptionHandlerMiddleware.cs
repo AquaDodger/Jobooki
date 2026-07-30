@@ -18,7 +18,7 @@ public class GlobalExceptionHandlerMiddleware : IMiddleware
         }
         catch (UnauthorizedAccessException ex)
         {
-            await WriteResponse(context, StatusCodes.Status403Forbidden, ex.Message);
+            await WriteResponse(context, StatusCodes.Status401Unauthorized, ex.Message);
         }
         catch (KeyNotFoundException ex)
         {
