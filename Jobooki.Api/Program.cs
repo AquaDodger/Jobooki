@@ -195,6 +195,27 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
+using (var scope = app.Services.CreateScope())
+{
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+    var admin = await userManager.FindByEmailAsync("admin@jobooki.com");
+
+    if (admin == null)
+    {
+        admin = new User(
+            "Admin",
+            "System",
+            "admin@jobooki.com",
+            "09123456789",
+            DateOnly.Parse("2000-01-01"));
+
+        admin.UserName = "admin";
+
+        await userManager.CreateAsync(admin, "Admin123@");
+        await userManager.AddToRoleAsync(admin, AppRoles.Admin);
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
