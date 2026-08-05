@@ -74,47 +74,6 @@ builder.Services.AddDbContext<JobookiDbContext>(options =>
 });
 
 // =========================
-// JWT
-// =========================
-
-builder.Services.Configure<JwtSettings>(
-    builder.Configuration.GetSection("Jwt"));
-
-var jwt = builder.Configuration
-    .GetSection("Jwt")
-    .Get<JwtSettings>();
-
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-
-            ValidIssuer = jwt!.Issuer,
-            ValidAudience = jwt.Audience,
-
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwt.Secret))
-        };
-    });
-
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy(AppPolicies.ApprovedEmployer,
-        policy =>
-        {
-            policy.RequireClaim(
-                AppClaims.IsApproved,
-                "True");
-        });
-});
-
-// =========================
 // Identity
 // =========================
 
@@ -135,6 +94,86 @@ builder.Services
     .AddDefaultTokenProviders();
 
 // =========================
+// JWT
+// =========================
+
+builder.Services.Configure<JwtSettings>(
+    builder.Configuration.GetSection("Jwt"));
+
+var jwt = builder.Configuration
+    .GetSection("Jwt")
+    .Get<JwtSettings>()!;
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = false;
+        options.SaveToken = true;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwt.Secret)),
+
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                Console.WriteLine($"Authorization: {context.Request.Headers.Authorization}");
+                return Task.CompletedTask;
+            },
+
+            OnTokenValidated = context =>
+            {
+                Console.WriteLine("✅ Token Validated");
+                return Task.CompletedTask;
+            },
+
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine("❌ Authentication Failed");
+                Console.WriteLine(context.Exception.ToString());
+                return Task.CompletedTask;
+            },
+
+            OnChallenge = context =>
+            {
+                Console.WriteLine("⚠️ Challenge");
+                Console.WriteLine($"Error: {context.Error}");
+                Console.WriteLine($"Description: {context.ErrorDescription}");
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AppPolicies.ApprovedEmployer,
+        policy =>
+        {
+            policy.RequireClaim(
+                AppClaims.IsApproved,
+                "True");
+        });
+});
+
 // Dependency Injection
 // =========================
 
