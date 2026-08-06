@@ -35,7 +35,7 @@
 
             <div class="job-card-meta mb-4">
                 <span><i class="bi bi-tag"></i> @Model.CategoryName</span>
-                <span><i class="bi bi-geo-alt"></i> @Model.CityName</span>
+                <span><i class="bi bi-geo-alt"></i> @(Model.CityName ?? "—")</span>
                 <span><i class="bi bi-clock"></i> مهلت: @DisplayHelper.FormatDate(Model.Deadline)</span>
                 <span><i class="bi bi-calendar-plus"></i> نوع همکاری: @DisplayHelper.EmploymentType(Model.EmploymentType)</span>
             </div>
@@ -72,14 +72,14 @@
                         <i class="bi bi-geo-alt"></i>
                         <div>
                             <div class="text-muted small">محل کار</div>
-                            <strong>@Model.CityName</strong>
+                            <strong>@(Model.CityName ?? "—")</strong>
                         </div>
                     </li>
                     <li>
                         <i class="bi bi-pin-map"></i>
                         <div>
                             <div class="text-muted small">آدرس</div>
-                            <strong>@Model.BranchAddress</strong>
+                            <strong>@(Model.BranchAddress ?? "—")</strong>
                         </div>
                     </li>
                     <li>

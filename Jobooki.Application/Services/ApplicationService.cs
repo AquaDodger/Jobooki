@@ -3,13 +3,15 @@ using Jobooki.Domain.Enums;
 using Jobooki.Domain.Settings;
 using Jobooki.Persistence.DTOs.Application;
 using Jobooki.Persistence.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Jobooki.Application.Services;
 
 public class ApplicationService(
     IApplicationRepository applicationRepository,
     IJobRepository jobRepository,
-    IEmailService emailService)
+    IEmailService emailService,
+    ILogger<ApplicationService> logger)
     : IApplicationService
 {
     public async Task ApplyAsync(Guid userId, CreateApplicationDto dto)
@@ -44,7 +46,7 @@ public class ApplicationService(
 
         foreach (var email in employerEmails)
         {
-            await emailService.SendAsync(
+            await SendEmailSafelyAsync(
                 email,
                 "New Job Application",
                 $"""
@@ -52,6 +54,18 @@ public class ApplicationService(
                  <p>A new application has been submitted for the job <b>"{job.Title}"</b>.</p>
                  <p>Please review the application in your panel.</p>
                  """);
+        }
+    }
+
+    private async Task SendEmailSafelyAsync(string email, string subject, string body)
+    {
+        try
+        {
+            await emailService.SendAsync(email, subject, body);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to send email to {Email}. Subject: {Subject}", email, subject);
         }
     }
 
@@ -91,7 +105,7 @@ public class ApplicationService(
 
         if (!string.IsNullOrWhiteSpace(application.User.Email))
         {
-            await emailService.SendAsync(
+            await SendEmailSafelyAsync(
                 application.User.Email,
                 "Application Status Changed",
                 $"""

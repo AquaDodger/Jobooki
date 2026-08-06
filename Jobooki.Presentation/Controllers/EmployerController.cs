@@ -95,9 +95,6 @@ public class EmployerController : Controller
             Branches = await _lookupService.GetCompanyBranchesAsync(companyId.Value)
         };
 
-        if (!model.Branches.Any())
-            TempData["Warning"] = "برای ثبت آگهی، ابتدا یک شعبه برای شرکت خود اضافه کنید.";
-
         return View(model);
     }
 

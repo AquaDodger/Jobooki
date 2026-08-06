@@ -67,7 +67,7 @@ public class JobRepository : IJobRepository
             .Include(x => x.Category)
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .ThenInclude(x => x.City)
+            .ThenInclude(x => x!.City)
             .Where(x => x.Status == JobStatus.Active)
             .OrderByDescending(x =>
                 x.IsFeatured &&
@@ -84,7 +84,7 @@ public class JobRepository : IJobRepository
             .Include(x => x.Category)
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .ThenInclude(x => x.City)
+            .ThenInclude(x => x!.City)
             .Where(x =>
                 !x.IsDeleted &&
                 x.Status == JobStatus.Active);
@@ -120,7 +120,7 @@ public class JobRepository : IJobRepository
             .ThenByDescending(x => x.CreatedAt)
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .ThenInclude(x => x.City)
+            .ThenInclude(x => x!.City)
             .Include(x => x.Category);
     }
     
@@ -130,7 +130,7 @@ public class JobRepository : IJobRepository
             .IgnoreQueryFilters()
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .ThenInclude(x => x.City)
+            .ThenInclude(x => x!.City)
             .Include(x => x.Category)
             .ToListAsync();
     }
@@ -141,7 +141,7 @@ public class JobRepository : IJobRepository
             .IgnoreQueryFilters()
             .Include(x => x.Company)
             .Include(x => x.CompanyBranch)
-            .ThenInclude(x => x.City)
+            .ThenInclude(x => x!.City)
             .Include(x => x.Category)
             .FirstOrDefaultAsync(x => x.Id == id);
     }

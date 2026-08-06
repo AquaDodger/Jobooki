@@ -32,9 +32,8 @@ public class CreateJobViewModel
     [Display(Name = "دسته‌بندی")]
     public Guid CategoryId { get; set; }
 
-    [Required(ErrorMessage = "شعبه الزامی است")]
     [Display(Name = "شعبه")]
-    public Guid CompanyBranchId { get; set; }
+    public Guid? CompanyBranchId { get; set; }
 
     public List<SelectListItem> Categories { get; set; } = [];
     public List<SelectListItem> Branches { get; set; } = [];

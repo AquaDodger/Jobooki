@@ -9,5 +9,5 @@ public record CreateJobDto(
     DateTime Deadline,
     EmploymentType EmploymentType,
     Guid CategoryId,
-    Guid CompanyBranchId
+    Guid? CompanyBranchId
 );

@@ -28,9 +28,8 @@ public class EditJobViewModel
     [Display(Name = "دسته‌بندی")]
     public Guid CategoryId { get; set; }
 
-    [Required(ErrorMessage = "شعبه الزامی است")]
     [Display(Name = "شعبه")]
-    public Guid CompanyBranchId { get; set; }
+    public Guid? CompanyBranchId { get; set; }
 
     [Required(ErrorMessage = "مهلت ثبت‌نام الزامی است")]
     [Display(Name = "مهلت ثبت‌نام")]

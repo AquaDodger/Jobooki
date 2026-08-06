@@ -129,7 +129,7 @@ public class JobService : IJobService
             x.Salary,
             x.EmploymentType,
             x.Company.Name,
-            x.CompanyBranch.City.Name,
+            x.CompanyBranch != null ? x.CompanyBranch.City.Name : null,
             x.Deadline
         )).ToList();
     }
@@ -148,7 +148,7 @@ public class JobService : IJobService
 
         if (dto.CityId.HasValue)
             query = query.Where(x =>
-                x.CompanyBranch.CityId == dto.CityId);
+                x.CompanyBranch != null && x.CompanyBranch.CityId == dto.CityId);
 
         if (dto.EmploymentType.HasValue)
             query = query.Where(x =>
@@ -169,7 +169,7 @@ public class JobService : IJobService
                 x.Salary,
                 x.EmploymentType,
                 x.Company.Name,
-                x.CompanyBranch.City.Name,
+                x.CompanyBranch != null ? x.CompanyBranch.City.Name : null,
                 x.Deadline))
             .ToListAsync();
     }

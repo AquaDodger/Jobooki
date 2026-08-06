@@ -4,6 +4,7 @@ using Jobooki.Domain.Settings;
 using Jobooki.Persistence.DTOs.Admin;
 using Jobooki.Persistence.DTOs.Job;
 using Jobooki.Persistence.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Jobooki.Application.Services;
 
@@ -11,11 +12,16 @@ public class AdminService : IAdminService
 {
     private readonly IAdminRepository _adminRepository;
     private readonly IEmailService _emailService;
+    private readonly ILogger<AdminService> _logger;
 
-    public AdminService(IAdminRepository adminRepository, IEmailService emailService)
+    public AdminService(
+        IAdminRepository adminRepository,
+        IEmailService emailService,
+        ILogger<AdminService> logger)
     {
         _adminRepository = adminRepository;
         _emailService = emailService;
+        _logger = logger;
     }
     
 
@@ -38,7 +44,7 @@ public class AdminService : IAdminService
         await _adminRepository.ApproveEmployerAsync(employerId);
         await _adminRepository.SaveChangesAsync();
 
-        await _emailService.SendAsync(
+        await SendEmailSafelyAsync(
             employer.Email,
             "Employer Account Approved",
             $"""
@@ -46,6 +52,18 @@ public class AdminService : IAdminService
              <p>Your employer account has been approved.</p>
              <p>You can now log in and publish jobs.</p>
              """);
+    }
+
+    private async Task SendEmailSafelyAsync(string email, string subject, string body)
+    {
+        try
+        {
+            await _emailService.SendAsync(email, subject, body);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to send email to {Email}. Subject: {Subject}", email, subject);
+        }
     }
 
     public async Task RejectEmployerAsync(Guid employerId)
@@ -58,7 +76,7 @@ public class AdminService : IAdminService
         await _adminRepository.RejectEmployerAsync(employerId);
         await _adminRepository.SaveChangesAsync();
 
-        await _emailService.SendAsync(
+        await SendEmailSafelyAsync(
             employer.Email,
             "Employer Account Rejected",
             $"""

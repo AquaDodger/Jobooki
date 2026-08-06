@@ -13,8 +13,8 @@ public class JobDetailsViewModel
     public JobStatus Status { get; set; }
     public string CompanyName { get; set; } = string.Empty;
     public string CategoryName { get; set; } = string.Empty;
-    public string CityName { get; set; } = string.Empty;
-    public string BranchAddress { get; set; } = string.Empty;
+    public string? CityName { get; set; }
+    public string? BranchAddress { get; set; }
     public bool IsFeatured { get; set; }
     public bool CanApply { get; set; }
     public bool HasApplied { get; set; }

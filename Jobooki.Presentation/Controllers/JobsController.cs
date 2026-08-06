@@ -82,8 +82,8 @@ public class JobsController : Controller
             Status = job.Status,
             CompanyName = job.Company.Name,
             CategoryName = job.Category.Name,
-            CityName = job.CompanyBranch.City.Name,
-            BranchAddress = job.CompanyBranch.Address,
+            CityName = job.CompanyBranch?.City?.Name,
+            BranchAddress = job.CompanyBranch?.Address,
             IsFeatured = job.IsFeatured,
             CanApply = User.IsInRole(AppRoles.JobSeeker)
         };

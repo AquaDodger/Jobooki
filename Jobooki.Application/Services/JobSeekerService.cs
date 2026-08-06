@@ -94,11 +94,6 @@ public class JobSeekerService : IJobSeekerService
 
     public async Task<Resume?> GetResumeAsync(Guid userId)
     {
-        var resume = await _resumeRepository.GetByUserIdAsync(userId);
-
-        if (resume is null)
-            throw new Exception("Resume not found.");
-
-        return resume;
+        return await _resumeRepository.GetByUserIdAsync(userId);
     }
 }

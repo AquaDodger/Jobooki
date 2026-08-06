@@ -61,7 +61,9 @@
                     </div>
                     <div class="col-md-4 mb-3">
                         <label asp-for="CompanyBranchId" class="form-label"></label>
-                        <select asp-for="CompanyBranchId" asp-items="Model.Branches" class="form-select"></select>
+                        <select asp-for="CompanyBranchId" asp-items="Model.Branches" class="form-select">
+                            <option value="">انتخاب شعبه...</option>
+                        </select>
                         <span asp-validation-for="CompanyBranchId" class="text-danger small"></span>
                     </div>
                 </div>

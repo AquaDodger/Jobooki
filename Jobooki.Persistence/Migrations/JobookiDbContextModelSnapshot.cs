@@ -295,7 +295,7 @@ namespace Jobooki.Persistence.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("CompanyBranchId")
+                    b.Property<Guid?>("CompanyBranchId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -1049,8 +1049,7 @@ namespace Jobooki.Persistence.Migrations
                     b.HasOne("Jobooki.Domain.Entities.CompanyBranch", "CompanyBranch")
                         .WithMany("Jobs")
                         .HasForeignKey("CompanyBranchId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Jobooki.Domain.Entities.Company", "Company")
                         .WithMany("Jobs")

@@ -87,7 +87,7 @@
                                 </div>
                             </div>
                             <div class="job-card-meta">
-                                <span><i class="bi bi-geo-alt"></i> @job.City</span>
+                                <span><i class="bi bi-geo-alt"></i> @(job.City ?? "—")</span>
                                 <span><i class="bi bi-clock"></i> مهلت: @DisplayHelper.FormatDate(job.Deadline)</span>
                             </div>
                             <div class="job-card-footer">

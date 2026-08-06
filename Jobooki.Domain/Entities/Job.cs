@@ -28,8 +28,8 @@ public class Job : BaseEntity
     public Company Company { get; set; }
     public List<JobSkill> JobSkills { get; set; } = new();
     public List<Application> Applications { get; set; } = new();
-    public Guid CompanyBranchId { get; set; }
-    public CompanyBranch CompanyBranch { get; set; }
+    public Guid? CompanyBranchId { get; set; }
+    public CompanyBranch? CompanyBranch { get; set; }
 
     public Guid CategoryId { get; set; }
     public Category Category { get; set; }
@@ -60,9 +60,6 @@ public class Job : BaseEntity
 
         if (CompanyId == Guid.Empty)
             throw new ArgumentException("CompanyId is required.");
-
-        if (CompanyBranchId == Guid.Empty)
-            throw new ArgumentException("CompanyBranchId is required.");
 
         if (CategoryId == Guid.Empty)
             throw new ArgumentException("CategoryId is required.");
