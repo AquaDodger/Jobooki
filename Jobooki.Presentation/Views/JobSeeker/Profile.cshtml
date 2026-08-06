@@ -1,0 +1,89 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "پروفایل";
+}
+
+<div class="page-header">
+    <h1>پروفایل من</h1>
+    <p>اطلاعات شخصی خود را مدیریت کنید</p>
+</div>
+
+<div class="form-card-wide">
+    <div class="card">
+        <div class="card-header fw-bold">
+            <i class="bi bi-person text-brand me-1"></i>اطلاعات شخصی
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Profile" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label"></label>
+                        <input asp-for="FirstName" class="form-control"/>
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label"></label>
+                        <input asp-for="LastName" class="form-control"/>
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="input-group-icon">
+                        <i class="bi bi-envelope"></i>
+                        <input asp-for="Email" class="form-control" readonly disabled/>
+                    </div>
+                    <div class="form-text">ایمیل حساب قابل تغییر نیست.</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <div class="input-group-icon">
+                            <i class="bi bi-telephone"></i>
+                            <input asp-for="PhoneNumber" class="form-control"/>
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="BirthDate" class="form-label"></label>
+                        <input asp-for="BirthDate" class="form-control" type="date" readonly disabled/>
+                        <div class="form-text">تاریخ تولد قابل تغییر نیست.</div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ProvinceId" class="form-label"></label>
+                        <select asp-for="ProvinceId" asp-items="Model.Provinces" class="form-select" id="provinceSelect">
+                            <option value="">انتخاب استان...</option>
+                        </select>
+                        <span asp-validation-for="ProvinceId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CityId" class="form-label"></label>
+                        <select asp-for="CityId" asp-items="Model.Cities" class="form-select" id="citySelect">
+                            <option value="">انتخاب شهر...</option>
+                        </select>
+                        <span asp-validation-for="CityId" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-1"></i>ذخیره تغییرات
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script>
+        initProvinceCityCascade('#provinceSelect', '#citySelect', '@Url.Action("GetCities", "Account")');
+    </script>
+}

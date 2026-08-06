@@ -13,77 +13,53 @@ namespace Jobooki.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class JobController(IJobService jobService) : ControllerBase
+public class EmployerJobController : Controller
 {
-    [AllowAnonymous]
-    [HttpGet("public")]
-    public async Task<IActionResult> GetActiveJobs()
-    {
-        return Ok(await jobService.GetActiveJobsAsync());
-    }
+    private readonly IJobService _jobService;
 
-    [AllowAnonymous]
-    [HttpPost("search")]
-    public async Task<IActionResult> Search(JobSearchDto dto)
-    {
-        return Ok(await jobService.SearchAsync(dto));
-    }
 
-    [AllowAnonymous]
-    [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetJobDetails(Guid id)
+    public EmployerJobController(IJobService jobService)
     {
-        return Ok(await jobService.GetJobDetailsAsync(id));
+        _jobService = jobService;
     }
     
-    [Authorize(Roles = AppRoles.Employer)]
+    public async Task<IActionResult> Index()
+    {
+        var employerId = Guid.Parse(
+            User.FindFirst("UserId")!.Value);
+        var jobs = await _jobService.GetEmployerJobs(employerId);
+        
+        return View(jobs);
+    }
+    
     [HttpPost]
     public async Task<IActionResult> Create(CreateJobDto dto)
     {
-        var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        await jobService.CreateAsync(employerId, dto);
-        return Ok();
+        var employerId = Guid.Parse(
+            User.FindFirst("UserId")!.Value);
+        await _jobService.CreateAsync(employerId, dto);
+        
+        return RedirectToAction(nameof(Index));
     }
-
-    [Authorize(Roles = AppRoles.Employer)]
-    [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Update(UpdateJobDto dto)
+    
+    [HttpPost]
+    public async Task<IActionResult> Edit(UpdateJobDto dto)
     {
-        var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        await jobService.UpdateAsync(employerId, dto);
-        return Ok(ApiResponse<string>.Ok("Success"));
-    }
+        var employerId = Guid.Parse(
+            User.FindFirst("UserId")!.Value);
+        await _jobService.UpdateAsync(employerId, dto);
 
-    [Authorize(Roles = AppRoles.Employer)]
-    [HttpDelete("{id:guid}")]
+
+        return RedirectToAction(nameof(Index));
+    }
+    
+    [HttpPost]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        await jobService.DeleteAsync(employerId, id);
-        return Ok(ApiResponse<string>.Ok("Success"));
-    }
-
-    [Authorize(Roles = AppRoles.Employer)]
-    [HttpGet("employer-jobs")]
-    public async Task<IActionResult> GetEmployerJobs()
-    {
-        var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        return Ok(await jobService.GetEmployerJobs(employerId));
-    }
-
-    [Authorize(Roles = AppRoles.Employer)]
-    [HttpPatch("{id:guid}/status")]
-    public async Task<IActionResult> ChangeStatus(
-        Guid id,
-        [FromBody] ChangeJobStatusDto dto)
-    {
-        var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        await jobService.ChangeStatusAsync(
-            employerId,
-            id,
-            dto.Status);
-
-        return Ok(ApiResponse<string>.Ok("Success"));
+        var employerId = Guid.Parse(
+            User.FindFirst("UserId")!.Value);
+        await _jobService.DeleteAsync(employerId, id);
+        
+        return RedirectToAction(nameof(Index));
     }
 }

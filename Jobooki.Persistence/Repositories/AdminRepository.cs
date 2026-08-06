@@ -64,7 +64,7 @@ public class AdminRepository : IAdminRepository
 
     public async Task<List<EmployerListDto>> GetEmployersAsync()
     {
-        var employers =
+        /*var employers =
             await _userManager.GetUsersInRoleAsync(AppRoles.Employer);
 
         return employers.Select(x => new EmployerListDto
@@ -74,7 +74,20 @@ public class AdminRepository : IAdminRepository
             Email = x.Email!,
             CompanyName = x.Company!.Name,
             IsApproved = x.IsApproved
-        }).ToList();
+        }).ToList();*/
+        return await _context.Users
+            .Include(x => x.Company)
+            .Where(x => !x.IsDeleted)
+            .Where(x => x.Company != null)
+            .Select(x => new EmployerListDto
+            {
+                UserId = x.Id,
+                FullName = x.FullName,
+                Email = x.Email!,
+                CompanyName = x.Company!.Name,
+                IsApproved = x.IsApproved
+            })
+            .ToListAsync();
     }
 
     public async Task<EmployerDetailsDto?> GetEmployerAsync(Guid employerId)
@@ -228,15 +241,18 @@ public class AdminRepository : IAdminRepository
     }
     
 
-    public async Task FeatureJobAsync(Guid jobId)
+    public async Task FeatureJobAsync(Guid jobId, DateTime? featuredUntil = null)
     {
         var job = await GetJobAsync(jobId);
 
         if (job is null)
             throw new Exception("Job not found.");
 
+        if (featuredUntil.HasValue && featuredUntil <= DateTime.UtcNow)
+            throw new Exception("FeaturedUntil must be in the future.");
+
         job.IsFeatured = true;
-        job.FeaturedUntil = DateTime.UtcNow.AddDays(30);
+        job.FeaturedUntil = featuredUntil ?? DateTime.UtcNow.AddDays(30);
         job.ModifiedAt = DateTime.UtcNow;
     }
 

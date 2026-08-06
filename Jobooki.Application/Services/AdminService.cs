@@ -103,9 +103,9 @@ public class AdminService : IAdminService
         await _adminRepository.SaveChangesAsync();
     }
 
-    public async Task FeatureJobAsync(Guid jobId)
+    public async Task FeatureJobAsync(Guid jobId, DateTime? featuredUntil = null)
     {
-        await _adminRepository.FeatureJobAsync(jobId);
+        await _adminRepository.FeatureJobAsync(jobId, featuredUntil);
         await _adminRepository.SaveChangesAsync();
     }
 

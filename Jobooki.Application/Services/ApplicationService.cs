@@ -1,5 +1,6 @@
 ﻿using Jobooki.Application.Interfaces;
 using Jobooki.Domain.Enums;
+using Jobooki.Domain.Settings;
 using Jobooki.Persistence.DTOs.Application;
 using Jobooki.Persistence.Interfaces;
 
@@ -7,7 +8,8 @@ namespace Jobooki.Application.Services;
 
 public class ApplicationService(
     IApplicationRepository applicationRepository,
-    IJobRepository jobRepository)
+    IJobRepository jobRepository,
+    IEmailService emailService)
     : IApplicationService
 {
     public async Task ApplyAsync(Guid userId, CreateApplicationDto dto)
@@ -32,6 +34,25 @@ public class ApplicationService(
 
         await applicationRepository.AddAsync(application);
         await applicationRepository.SaveChangesAsync();
+
+        var employerEmails = job.Company?.Employers?
+            .Select(x => x.Email)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x!)
+            .Distinct()
+            .ToList() ?? new List<string>();
+
+        foreach (var email in employerEmails)
+        {
+            await emailService.SendAsync(
+                email,
+                "New Job Application",
+                $"""
+                 <h2>New Application</h2>
+                 <p>A new application has been submitted for the job <b>"{job.Title}"</b>.</p>
+                 <p>Please review the application in your panel.</p>
+                 """);
+        }
     }
 
     public async Task<List<ApplicationDto>> GetUserApplicationsAsync(Guid userId)
@@ -67,6 +88,17 @@ public class ApplicationService(
 
         await applicationRepository.UpdateAsync(application);
         await applicationRepository.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(application.User.Email))
+        {
+            await emailService.SendAsync(
+                application.User.Email,
+                "Application Status Changed",
+                $"""
+                 <h2>Hello {application.User.FullName}</h2>
+                 <p>Your application for the job <b>"{application.Job.Title}"</b> has been updated to: <b>{status}</b>.</p>
+                 """);
+        }
     }
 
     public async Task CancelAsync(Guid userId, Guid applicationId)

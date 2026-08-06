@@ -1,0 +1,97 @@
+@model List<ApplicationItemViewModel>
+@{
+    ViewData["Title"] = "درخواست‌های دریافتی";
+}
+
+<div class="page-header">
+    <h1>درخواست‌های دریافتی</h1>
+    <p>@Model.Count درخواست برای آگهی‌های شما</p>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>متقاضی</th>
+                    <th>عنوان شغل</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ درخواست</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar avatar-sm">
+                                    @(string.IsNullOrEmpty(app.ApplicantName) ? "؟" : app.ApplicantName.Substring(0, 1))
+                                </span>
+                                <span class="fw-semibold">@app.ApplicantName</span>
+                            </div>
+                        </td>
+                        <td>@app.JobTitle</td>
+                        <td>
+                            <span class="badge-status @DisplayHelper.StatusBadgeClass(app.Status)">
+                                @DisplayHelper.ApplicationStatus(app.Status)
+                            </span>
+                        </td>
+                        <td class="text-muted">@DisplayHelper.FormatDate(app.AppliedAt)</td>
+                        <td>
+                            @if (app.Status is ApplicationStatus.Pending or ApplicationStatus.Reviewing)
+                            {
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <form asp-action="ChangeApplicationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@app.Id"/>
+                                        <input type="hidden" name="status" value="@ApplicationStatus.Reviewing"/>
+                                        <button type="submit" class="btn btn-outline-primary btn-action">
+                                            <i class="bi bi-eye me-1"></i>بررسی
+                                        </button>
+                                    </form>
+                                    <form asp-action="ChangeApplicationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@app.Id"/>
+                                        <input type="hidden" name="status" value="@ApplicationStatus.Accepted"/>
+                                        <button type="submit" class="btn btn-outline-success btn-action">
+                                            <i class="bi bi-check-lg me-1"></i>پذیرش
+                                        </button>
+                                    </form>
+                                    <form asp-action="ChangeApplicationStatus" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@app.Id"/>
+                                        <input type="hidden" name="status" value="@ApplicationStatus.Rejected"/>
+                                        <button type="submit" class="btn btn-outline-danger btn-action"
+                                                onclick="return confirm('آیا از رد این درخواست مطمئن هستید؟')">
+                                            <i class="bi bi-x-lg me-1"></i>رد
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+        <h4>هنوز درخواستی دریافت نکرده‌اید</h4>
+        <p>پس از انتشار آگهی، درخواست‌های کارجویان در این بخش نمایش داده می‌شود.</p>
+        <a asp-action="CreateJob" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-lg me-1"></i>ثبت آگهی جدید
+        </a>
+    </div>
+}

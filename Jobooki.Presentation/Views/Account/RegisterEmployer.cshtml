@@ -1,0 +1,158 @@
+@model RegisterEmployerViewModel
+@{
+    ViewData["Title"] = "ثبت‌نام کارفرما";
+}
+
+<div class="auth-wrapper">
+    <div class="form-card-wide w-100">
+        <div class="card auth-card">
+            <div class="card-header">
+                <div class="auth-icon"><i class="bi bi-building-add"></i></div>
+                <h2>ثبت‌نام کارفرما</h2>
+                <p>شرکت خود را ثبت کنید و بهترین نیروها را جذب کنید</p>
+            </div>
+            <div class="card-body">
+                <form asp-action="RegisterEmployer" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <div class="form-section-title"><i class="bi bi-person"></i>اطلاعات شخصی</div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" placeholder="نام"/>
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" placeholder="نام خانوادگی"/>
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UserName" class="form-label"></label>
+                        <div class="input-group-icon">
+                            <i class="bi bi-at"></i>
+                            <input asp-for="UserName" class="form-control" placeholder="نام کاربری"/>
+                        </div>
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <div class="input-group-icon">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Email" class="form-control" placeholder="you@example.com"/>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label"></label>
+                            <input asp-for="Password" class="form-control" placeholder="رمز عبور"/>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="تکرار رمز عبور"/>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BirthDate" class="form-label"></label>
+                            <input asp-for="BirthDate" class="form-control" type="date"/>
+                            <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-telephone"></i>
+                                <input asp-for="PhoneNumber" class="form-control" placeholder="09123456789"/>
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ProvinceId" class="form-label"></label>
+                            <select asp-for="ProvinceId" asp-items="Model.Provinces" class="form-select" id="provinceSelect">
+                                <option value="">انتخاب استان...</option>
+                            </select>
+                            <span asp-validation-for="ProvinceId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CityId" class="form-label"></label>
+                            <select asp-for="CityId" asp-items="Model.Cities" class="form-select" id="citySelect">
+                                <option value="">انتخاب شهر...</option>
+                            </select>
+                            <span asp-validation-for="CityId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title"><i class="bi bi-building"></i>اطلاعات شرکت</div>
+
+                    <div class="mb-3">
+                        <label asp-for="CompanyName" class="form-label"></label>
+                        <div class="input-group-icon">
+                            <i class="bi bi-building"></i>
+                            <input asp-for="CompanyName" class="form-control" placeholder="نام شرکت"/>
+                        </div>
+                        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CompanyDescription" class="form-label"></label>
+                        <textarea asp-for="CompanyDescription" class="form-control" rows="3"
+                                  placeholder="معرفی کوتاهی از فعالیت شرکت بنویسید..."></textarea>
+                        <span asp-validation-for="CompanyDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="CompanyPhoneNumber" class="form-label"></label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-telephone"></i>
+                                <input asp-for="CompanyPhoneNumber" class="form-control" placeholder="تلفن شرکت"/>
+                            </div>
+                            <span asp-validation-for="CompanyPhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Website" class="form-label"></label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-globe2"></i>
+                                <input asp-for="Website" class="form-control" placeholder="https://example.com"/>
+                            </div>
+                            <span asp-validation-for="Website" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        پس از ثبت‌نام، حساب شما توسط مدیر سامانه تأیید می‌شود و سپس می‌توانید آگهی منتشر کنید.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2">
+                        <i class="bi bi-building-check me-1"></i>ثبت‌نام کارفرما
+                    </button>
+                </form>
+
+                <p class="text-center text-muted mt-3 mb-0">
+                    قبلاً حساب ساخته‌اید؟ <a asp-action="Login" class="fw-semibold">ورود</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script>
+        initProvinceCityCascade('#provinceSelect', '#citySelect', '@Url.Action("GetCities", "Account")');
+    </script>
+}

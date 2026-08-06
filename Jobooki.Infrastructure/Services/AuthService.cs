@@ -41,6 +41,13 @@ public class AuthService : IAuthService
             dto.PhoneNumber,
             DateOnly.FromDateTime(dto.BirthDate));
 
+        user.UserName = dto.UserName;
+        if (dto.ProvinceId != Guid.Empty)
+            user.ProvinceId = dto.ProvinceId;
+        if (dto.CityId != Guid.Empty)
+            user.CityId = dto.CityId;
+        user.IsApproved = true;
+
         var result = await _userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
             throw new Exception(result.Errors.First().Description);
@@ -75,8 +82,10 @@ public class AuthService : IAuthService
             DateOnly.FromDateTime(dto.BirthDate));
 
         user.UserName = dto.UserName;
-        user.ProvinceId = dto.ProvinceId;
-        user.CityId = dto.CityId;
+        if (dto.ProvinceId != Guid.Empty)
+            user.ProvinceId = dto.ProvinceId;
+        if (dto.CityId != Guid.Empty)
+            user.CityId = dto.CityId;
         user.Company = company;
         user.IsApproved = false;
 

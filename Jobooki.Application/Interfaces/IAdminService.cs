@@ -26,7 +26,7 @@ public interface IAdminService
     public Task<Job?> GetJobAsync(Guid jobId);
     public Task ActivateJobAsync(Guid jobId);
     public Task DeactivateJobAsync(Guid jobId);
-    public Task FeatureJobAsync(Guid jobId);
+    public Task FeatureJobAsync(Guid jobId, DateTime? featuredUntil = null);
     public Task UnFeatureJobAsync(Guid jobId);
     public Task DeleteJobAsync(Guid jobId);
 }

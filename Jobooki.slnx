@@ -14,4 +14,7 @@
   <Folder Name="/05-Api/">
     <Project Path="Jobooki.Api/Jobooki.Api.csproj" />
   </Folder>
+  <Folder Name="/06-Presentation/">
+    <Project Path="Jobooki.Presentation/Jobooki.Presentation.csproj" />
+  </Folder>
 </Solution>

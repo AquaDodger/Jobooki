@@ -125,7 +125,7 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> FeatureJob(Guid id,
         SetFeaturedJobDto dto)
     {
-        await _adminService.FeatureJobAsync(id);
+        await _adminService.FeatureJobAsync(id, dto.FeaturedUntil);
         return Ok(ApiResponse<string>.Ok("Operation completed successfully."));
     }
 

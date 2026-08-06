@@ -1,0 +1,116 @@
+@model JobSearchViewModel
+@{
+    ViewData["Title"] = "جستجوی مشاغل";
+    var foundCount = Model.Jobs.Count;
+}
+
+<div class="page-header reveal">
+    <h1>جستجوی مشاغل</h1>
+    <p>@foundCount آگهی شغلی یافت شد</p>
+</div>
+
+<div class="filter-panel reveal">
+    <form asp-action="Index" method="get" class="row g-3">
+        <div class="col-lg-4">
+            <label class="form-label">عنوان شغل</label>
+            <div class="input-group-icon">
+                <i class="bi bi-search"></i>
+                <input asp-for="Title" class="form-control" placeholder="مثلاً: برنامه‌نویس، طراح، حسابدار"/>
+            </div>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label">دسته‌بندی</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="">همه</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label">شهر</label>
+            <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
+                <option value="">همه</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-2">
+            <label class="form-label">نوع همکاری</label>
+            <select asp-for="EmploymentType" class="form-select" asp-items="Html.GetEnumSelectList<EmploymentType>()">
+                <option value="">همه</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-lg-2 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search me-1"></i>جستجو
+            </button>
+        </div>
+        <div class="col-12 d-lg-none">
+            <a asp-action="Index" class="btn btn-outline-secondary w-100">پاک کردن فیلترها</a>
+        </div>
+        <div class="col-md-6 d-none d-md-flex">
+            <div class="d-flex gap-3 pt-2">
+                <div>
+                    <label class="form-label d-block">حداقل حقوق</label>
+                    <input asp-for="MinSalary" class="form-control" type="number" placeholder="تومان" style="width: 170px"/>
+                </div>
+                <div>
+                    <label class="form-label d-block">حداکثر حقوق</label>
+                    <input asp-for="MaxSalary" class="form-control" type="number" placeholder="تومان" style="width: 170px"/>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 d-none d-md-flex align-items-end justify-content-end">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>پاک کردن
+            </a>
+        </div>
+    </form>
+</div>
+
+@if (Model.Jobs.Any())
+{
+    var cardIndex = 0;
+    <div class="row g-3">
+        @foreach (var job in Model.Jobs)
+        {
+            var delay = (cardIndex++ % 6) * 70;
+            <div class="col-md-6 col-lg-4 reveal" style="transition-delay: @(delay)ms">
+                <a asp-action="Details" asp-route-id="@job.Id" class="job-card">
+                    <div class="card">
+                        <div class="job-card-body">
+                            <div class="job-card-top">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="@DisplayHelper.CompanyAvatarClass(job.CompanyName)">
+                                        @DisplayHelper.CompanyInitial(job.CompanyName)
+                                    </span>
+                                    <div>
+                                        <div class="job-card-title">@job.Title</div>
+                                        <div class="job-card-company">@job.CompanyName</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="job-card-meta">
+                                <span><i class="bi bi-geo-alt"></i> @job.City</span>
+                                <span><i class="bi bi-clock"></i> مهلت: @DisplayHelper.FormatDate(job.Deadline)</span>
+                            </div>
+                            <div class="job-card-footer">
+                                <span class="badge-employment @DisplayHelper.EmploymentTypeClass(job.EmploymentType)">@DisplayHelper.EmploymentType(job.EmploymentType)</span>
+                                <span class="job-salary">
+                                    <small>حقوق</small> @DisplayHelper.FormatSalary(job.Salary)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-search"></i></div>
+        <h4>آگهی‌ای با این فیلترها یافت نشد</h4>
+        <p>فیلترهای جستجو را تغییر دهید یا بعداً دوباره مراجعه کنید.</p>
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>پاک کردن فیلترها
+        </a>
+    </div>
+}

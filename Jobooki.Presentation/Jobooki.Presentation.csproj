@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Jobooki.Application\Jobooki.Application.csproj" />
+      <ProjectReference Include="..\Jobooki.Infrastructure\Jobooki.Infrastructure.csproj" />
+      <ProjectReference Include="..\Jobooki.Persistence\Jobooki.Persistence.csproj" />
+    </ItemGroup>
+
+</Project>

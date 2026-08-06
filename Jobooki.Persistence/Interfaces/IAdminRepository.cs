@@ -33,7 +33,7 @@ public interface IAdminRepository
 
     public Task DeactivateJobAsync(Guid jobId);
 
-    public Task FeatureJobAsync(Guid jobId);
+    public Task FeatureJobAsync(Guid jobId, DateTime? featuredUntil = null);
 
     public Task UnFeatureJobAsync(Guid jobId);
 
