@@ -14,9 +14,6 @@ public static class DataSeeder
 
     private static async Task SeedProvincesAndCitiesAsync(JobookiDbContext context)
     {
-        if (await context.Provinces.AnyAsync())
-            return;
-
         var data = new Dictionary<string, string[]>
         {
             ["تهران"] = ["تهران", "ری", "شهریار", "اسلام‌شهر", "ورامین", "پردیس", "ملارد", "قدس"],
@@ -52,8 +49,38 @@ public static class DataSeeder
             ["زنجان"] = ["زنجان", "ابهر", "خدابنده", "ماهنشان", "خرمدره"]
         };
 
+        var existingProvinces = await context.Provinces
+            .AsNoTracking()
+            .Select(p => new { p.Id, p.Name })
+            .ToListAsync();
+
+        var existingCities = await context.Cities
+            .AsNoTracking()
+            .Select(c => new { c.Name, c.ProvinceId })
+            .ToListAsync();
+
+        var provinceIdsByName = existingProvinces
+            .GroupBy(p => p.Name)
+            .ToDictionary(g => g.Key, g => g.First().Id);
+
         foreach (var (provinceName, cityNames) in data)
         {
+            if (provinceIdsByName.TryGetValue(provinceName, out var provinceId))
+            {
+                var existingCityNames = existingCities
+                    .Where(c => c.ProvinceId == provinceId)
+                    .Select(c => c.Name)
+                    .ToHashSet();
+
+                foreach (var cityName in cityNames)
+                {
+                    if (!existingCityNames.Contains(cityName))
+                        context.Cities.Add(new City(cityName, provinceId));
+                }
+
+                continue;
+            }
+
             var province = new Province(provinceName);
             context.Provinces.Add(province);
 
@@ -66,9 +93,6 @@ public static class DataSeeder
 
     private static async Task SeedCategoriesAsync(JobookiDbContext context)
     {
-        if (await context.Categories.AnyAsync())
-            return;
-
         string[] names =
         [
             "برنامه‌نویسی و نرم‌افزار",
@@ -88,8 +112,16 @@ public static class DataSeeder
             "خدمات مشتریان"
         ];
 
+        var existingNames = await context.Categories
+            .AsNoTracking()
+            .Select(c => c.Name)
+            .ToHashSetAsync();
+
         foreach (var name in names)
-            context.Categories.Add(new Category(name));
+        {
+            if (!existingNames.Contains(name))
+                context.Categories.Add(new Category(name));
+        }
 
         await context.SaveChangesAsync();
     }

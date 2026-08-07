@@ -16,6 +16,7 @@ using Jobooki.Infrastructure.Services;
 using Jobooki.Persistence.Context;
 using Jobooki.Persistence.Interfaces;
 using Jobooki.Persistence.Repositories;
+using Jobooki.Persistence.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -213,6 +214,13 @@ var app = builder.Build();
 // =========================
 // Pipeline
 // =========================
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<JobookiDbContext>();
+    await dbContext.Database.MigrateAsync();
+    await DataSeeder.SeedAsync(dbContext);
+}
 
 using (var scope = app.Services.CreateScope())
 {

@@ -128,8 +128,8 @@ public class JobService : IJobService
             x.Title,
             x.Salary,
             x.EmploymentType,
-            x.Company.Name,
-            x.CompanyBranch != null ? x.CompanyBranch.City.Name : null,
+            x.Company?.Name,
+            x.CompanyBranch?.City?.Name,
             x.Deadline
         )).ToList();
     }
@@ -168,8 +168,10 @@ public class JobService : IJobService
                 x.Title,
                 x.Salary,
                 x.EmploymentType,
-                x.Company.Name,
-                x.CompanyBranch != null ? x.CompanyBranch.City.Name : null,
+                x.Company != null ? x.Company.Name : null,
+                x.CompanyBranch != null && x.CompanyBranch.City != null
+                    ? x.CompanyBranch.City.Name
+                    : null,
                 x.Deadline))
             .ToListAsync();
     }
