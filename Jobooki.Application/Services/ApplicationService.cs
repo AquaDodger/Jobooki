@@ -173,4 +173,25 @@ public class ApplicationService(
             application.Status,
             application.CreatedAt);
     }
+
+    public async Task<ApplicationDto> GetApplicationByJobIdAndUserIdAsync(
+        Guid jobId,
+        Guid userId)
+    {
+        var application =
+            await applicationRepository.GetApplicationByJobIdAndUserIdAsync(
+                jobId,
+                userId);
+
+        if (application is null)
+            throw new Exception("Application not found.");
+
+        return new ApplicationDto(
+            application.Id,
+            application.JobId,
+            application.UserId,
+            application.ResumeId,
+            application.Status,
+            application.CreatedAt);
+    }
 }

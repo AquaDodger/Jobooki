@@ -85,6 +85,19 @@ public class ApplicationRepository(JobookiDbContext context) : IApplicationRepos
                 x.UserId == userId &&
                 !x.IsDeleted);
     }
+
+    public async Task<Domain.Entities.Application?> GetApplicationByJobIdAndUserIdAsync(
+        Guid jobId,
+        Guid userId)
+    {
+        return await context.Applications
+            .Include(x => x.Job)
+            .Include(x => x.Resume)
+            .FirstOrDefaultAsync(x =>
+                x.JobId == jobId &&
+                x.UserId == userId &&
+                !x.IsDeleted);
+    }
 }
 
     

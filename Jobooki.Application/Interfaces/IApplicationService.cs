@@ -12,4 +12,5 @@ public interface IApplicationService
     public Task CancelAsync(Guid applicantId, Guid applicationId);
     public Task<List<ApplicationDto>> GetEmployerApplicationsAsync(Guid employerId);
     public Task<ApplicationDto> GetDetailsAsync(Guid userId, Guid applicationId);
+    public Task<ApplicationDto> GetApplicationByJobIdAndUserIdAsync(Guid jobId, Guid userId);
 }

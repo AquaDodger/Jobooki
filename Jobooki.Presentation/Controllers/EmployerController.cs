@@ -238,6 +238,8 @@ public class EmployerController : Controller
                 .Include(x => x.Company)
                 .FirstOrDefaultAsync(x => x.Id == app.JobId);
             var applicant = await _userManager.FindByIdAsync(app.ApplicantId.ToString());
+            var resume = await _context.Resumes
+                .FirstOrDefaultAsync(x => x.Id == app.ResumeId);
 
             model.Add(new ApplicationItemViewModel
             {
@@ -246,12 +248,65 @@ public class EmployerController : Controller
                 JobTitle = job?.Title ?? "-",
                 CompanyName = job?.Company.Name ?? "-",
                 ApplicantName = applicant?.FullName ?? "-",
+                ApplicantPhone = applicant?.PhoneNumber ?? "-",
+                ResumeTitle = resume?.Title ?? "-",
+                ResumeSummary = resume?.Summary ?? "-",
                 Status = app.Status,
                 AppliedAt = app.AppliedAt
             });
         }
 
         return View(model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> ViewCandidate(Guid id)
+    {
+        var companyId = await _lookupService.GetUserCompanyIdAsync(User.GetUserId());
+        if (companyId is null)
+            return RedirectToAction(nameof(Company));
+
+        // First get the application with its job and user info
+        var application = await _context.Applications
+            .Include(x => x.Job)
+            .Include(x => x.Resume)
+            .Include(x => x.User)
+                .ThenInclude(x => x.Province)
+            .Include(x => x.User)
+                .ThenInclude(x => x.City)
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+        if (application is null)
+        {
+            TempData["Error"] = "خواستجوی یافت نشد.";
+            return RedirectToAction(nameof(Applications));
+        }
+
+        // Verify the job belongs to the employer's company
+        var job = await _context.Jobs.FirstOrDefaultAsync(x => x.Id == application.JobId && x.CompanyId == companyId);
+        if (job is null)
+        {
+            TempData["Error"] = "این درخواست متعلق به شرکت شما نیست.";
+            return RedirectToAction(nameof(Applications));
+        }
+
+        var viewModel = new ViewCandidateViewModel
+        {
+            ApplicationId = application.Id,
+            JobTitle = job.Title,
+            CompanyName = job.Company?.Name ?? "-",
+            ApplicantName = application.User?.FullName ?? "-",
+            ApplicantPhone = application.User?.PhoneNumber ?? "-",
+            ApplicantProvince = application.User?.Province?.Name ?? "-",
+            ApplicantCity = application.User?.City?.Name ?? "-",
+            ResumeTitle = application.Resume?.Title ?? "-",
+            ResumeSummary = application.Resume?.Summary ?? "-",
+            ResumeFileName = application.Resume?.Attachment?.FileName ?? "-",
+            AppliedAt = application.CreatedAt,
+            Status = application.Status
+        };
+
+        return View(viewModel);
     }
 
     [HttpPost]
@@ -273,6 +328,36 @@ public class EmployerController : Controller
         }
 
         return RedirectToAction(nameof(Applications));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> DownloadResume(Guid fileId)
+    {
+        var resume = await _context.Resumes.Include(x => x.Attachment).FirstOrDefaultAsync(x => x.Id == fileId);
+        if (resume is null || resume.Attachment is null)
+        {
+            TempData["Error"] = "فایل رزومه یافت نشد.";
+            return RedirectToAction("Applications");
+        }
+
+        // The FilePath is already relative to wwwroot/resumes/, e.g. "resumes/filename.pdf"
+        // But we need to handle both cases: with or without the "resumes/" prefix
+        var filePath = resume.Attachment.FilePath;
+        if (!filePath.StartsWith("resumes/"))
+        {
+            filePath = Path.Combine("resumes", filePath);
+        }
+        
+        var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filePath);
+        if (!System.IO.File.Exists(fullPath))
+        {
+            TempData["Error"] = "فایل físico یافت نشد.";
+            return RedirectToAction("Applications");
+        }
+
+        var memory = await System.IO.File.ReadAllBytesAsync(fullPath);
+        var fileName = resume.Attachment.FileName;
+        return File(memory, "application/octet-stream", fileName);
     }
 
     public async Task<IActionResult> Company()

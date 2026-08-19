@@ -1,8 +1,10 @@
 ﻿using Jobooki.Application.Interfaces;
+using Jobooki.Domain.Common;
 using Jobooki.Domain.Entities;
 using Jobooki.Persistence.DTOs.Job;
 using Jobooki.Persistence.DTOs.Resume;
 using Jobooki.Persistence.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 
 namespace Jobooki.Application.Services;
@@ -62,10 +64,34 @@ public class JobSeekerService : IJobSeekerService
 
         if (resume == null)
         {
-            resume = new Resume(
-                dto.Title,
-                dto.Summary,
-                userId);
+            resume = new Resume(dto.Title, dto.Summary, userId);
+
+            // Handle file upload
+            if (dto.File != null && dto.File.Length > 0)
+            {
+                var fileName = Guid.NewGuid() + Path.GetExtension(dto.File.FileName);
+                var filePath = Path.Combine("resumes", fileName);
+                var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filePath);
+
+                // Ensure directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+
+                // Save the file
+                using (var stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    await dto.File.CopyToAsync(stream);
+                }
+
+                // Create attachment entity
+                var attachment = new Attachment(
+                    dto.File.FileName,
+                    filePath,
+                    dto.File.Length,
+                    Path.GetExtension(dto.File.FileName),
+                    resume.Id);
+
+                resume.Attachment = attachment;
+            }
 
             await _resumeRepository.AddAsync(resume);
         }
@@ -73,6 +99,41 @@ public class JobSeekerService : IJobSeekerService
         {
             resume.Title = dto.Title;
             resume.Summary = dto.Summary;
+
+            // Handle file update
+            if (dto.File != null && dto.File.Length > 0)
+            {
+                // Delete old file if exists
+                if (resume.Attachment != null)
+                {
+                    var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", resume.Attachment.FilePath);
+                    if (System.IO.File.Exists(oldPath))
+                        System.IO.File.Delete(oldPath);
+                }
+
+                var fileName = Guid.NewGuid() + Path.GetExtension(dto.File.FileName);
+                var filePath = Path.Combine("resumes", fileName);
+                var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filePath);
+
+                // Ensure directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+
+                // Save the file
+                using (var stream = new FileStream(fullPath, FileMode.Create))
+                {
+                    await dto.File.CopyToAsync(stream);
+                }
+
+                // Create new attachment entity
+                var attachment = new Attachment(
+                    dto.File.FileName,
+                    filePath,
+                    dto.File.Length,
+                    Path.GetExtension(dto.File.FileName),
+                    resume.Id);
+
+                resume.Attachment = attachment;
+            }
 
             await _resumeRepository.UpdateAsync(resume);
         }

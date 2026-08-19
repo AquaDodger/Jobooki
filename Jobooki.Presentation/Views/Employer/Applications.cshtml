@@ -32,6 +32,7 @@
                                     @(string.IsNullOrEmpty(app.ApplicantName) ? "؟" : app.ApplicantName.Substring(0, 1))
                                 </span>
                                 <span class="fw-semibold">@app.ApplicantName</span>
+                                <div class="text-muted small">@app.ApplicantPhone</div>
                             </div>
                         </td>
                         <td>@app.JobTitle</td>
@@ -70,6 +71,9 @@
                                             <i class="bi bi-x-lg me-1"></i>رد
                                         </button>
                                     </form>
+                                    <a href="@Url.Action("ViewCandidate", "Employer", new { id = app.Id })" class="btn btn-outline-secondary btn-action">
+                                        <i class="bi bi-person me-1"></i>مشاهده کارجو
+                                    </a>
                                 </div>
                             }
                             else

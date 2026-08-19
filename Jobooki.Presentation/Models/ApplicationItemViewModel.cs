@@ -10,6 +10,9 @@ public class ApplicationItemViewModel
     public string JobTitle { get; set; } = string.Empty;
     public string CompanyName { get; set; } = string.Empty;
     public string ApplicantName { get; set; } = string.Empty;
+    public string ApplicantPhone { get; set; } = string.Empty;
+    public string ResumeTitle { get; set; } = string.Empty;
+    public string ResumeSummary { get; set; } = string.Empty;
     public ApplicationStatus Status { get; set; }
     public DateTime AppliedAt { get; set; }
 }

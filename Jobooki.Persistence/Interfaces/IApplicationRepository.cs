@@ -21,4 +21,6 @@ public interface IApplicationRepository
 
     Task SaveChangesAsync();
     Task<Domain.Entities.Application?> GetUserApplicationByIdAsync(Guid applicationId, Guid userId);
+
+    Task<Domain.Entities.Application?> GetApplicationByJobIdAndUserIdAsync(Guid jobId, Guid userId);
 }

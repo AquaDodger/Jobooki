@@ -8,6 +8,8 @@ public record JobListDto(
     decimal Salary,
     EmploymentType EmploymentType,
     string CompanyName,
-    string? City,
+    string City,
+    string? BranchName,
+    string? BranchAddress,
     DateTime Deadline
 );
