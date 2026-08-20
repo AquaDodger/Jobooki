@@ -1,6 +1,6 @@
 ﻿using Jobooki.Domain.Enums;
 
-namespace Jobooki.Application.DTOs.Job;
+namespace Jobooki.Persistence.DTOs.Job;
 
 public record CreateJobDto(
     string Title,
@@ -9,5 +9,5 @@ public record CreateJobDto(
     DateTime Deadline,
     EmploymentType EmploymentType,
     Guid CategoryId,
-    Guid CompanyBranchId
+    Guid? CompanyBranchId
 );

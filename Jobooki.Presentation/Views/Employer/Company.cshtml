@@ -1,0 +1,180 @@
+@model CompanyViewModel
+@{
+    ViewData["Title"] = "پروفایل شرکت";
+    var provinces = ViewBag.Provinces as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? [];
+    var cities = ViewBag.Cities as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? [];
+}
+
+<div class="page-header">
+    <h1>پروفایل شرکت</h1>
+    <p>اطلاعات شرکت و شعب خود را مدیریت کنید</p>
+</div>
+
+@if (!Model.IsApproved)
+{
+    <div class="approval-banner">
+        <i class="bi bi-hourglass-split"></i>
+        <div>
+            <strong>در انتظار تأیید ادمین</strong>
+            <div class="mt-1">حساب کارفرمای شما در انتظار تأیید مدیر سامانه است.</div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="approval-banner approved">
+        <i class="bi bi-check-circle-fill"></i>
+        <div>
+            <strong>حساب شما تأیید شده است</strong>
+            <div class="mt-1">اطلاعات شرکت شما برای کارجویان قابل مشاهده است.</div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-bold">
+                <i class="bi bi-building text-brand me-1"></i>اطلاعات شرکت
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="UpdateCompany" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id"/>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control"/>
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4"
+                                  placeholder="معرفی شرکت و حوزه فعالیت..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-telephone"></i>
+                                <input asp-for="PhoneNumber" class="form-control"/>
+                            </div>
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-group-icon">
+                                <i class="bi bi-envelope"></i>
+                                <input asp-for="Email" class="form-control"/>
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Website" class="form-label"></label>
+                        <div class="input-group-icon">
+                            <i class="bi bi-globe2"></i>
+                            <input asp-for="Website" class="form-control" placeholder="https://"/>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>ذخیره تغییرات
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header fw-bold">
+                <i class="bi bi-geo-alt text-brand me-1"></i>شعب شرکت (@Model.Branches.Count)
+            </div>
+            @if (Model.Branches.Any())
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var branch in Model.Branches)
+                    {
+                        <li class="list-group-item d-flex align-items-start gap-3">
+                            <span class="company-avatar teal" style="width: 38px; height: 38px;">
+                                <i class="bi bi-pin-map"></i>
+                            </span>
+                            <div>
+                                <div class="fw-semibold">@branch.Name</div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-geo-alt me-1"></i>@branch.City — @branch.Address
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-pin-map d-block fs-3 mb-2" style="opacity: 0.5;"></i>
+                    هنوز شعبه‌ای ثبت نشده است
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header fw-bold">
+                <i class="bi bi-plus-circle text-brand me-1"></i>افزودن شعبه جدید
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="AddBranch" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id"/>
+
+                    <div class="mb-3">
+                        <label asp-for="NewBranch.Name" class="form-label"></label>
+                        <input asp-for="NewBranch.Name" class="form-control" placeholder="نام شعبه"/>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="NewBranch.ProvinceId" class="form-label"></label>
+                            <select asp-for="NewBranch.ProvinceId" asp-items="provinces" class="form-select" id="branchProvince">
+                                <option value="">استان...</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="NewBranch.CityId" class="form-label"></label>
+                            <select asp-for="NewBranch.CityId" asp-items="cities" class="form-select" id="branchCity">
+                                <option value="">شهر...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NewBranch.Address" class="form-label"></label>
+                        <input asp-for="NewBranch.Address" class="form-control" placeholder="آدرس کامل شعبه"/>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="NewBranch.PhoneNumber" class="form-label"></label>
+                        <input asp-for="NewBranch.PhoneNumber" class="form-control" placeholder="تلفن شعبه"/>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-plus-lg me-1"></i>افزودن شعبه
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+    <script>
+        initProvinceCityCascade('#branchProvince', '#branchCity', '@Url.Action("GetCities", "Account")');
+    </script>
+}

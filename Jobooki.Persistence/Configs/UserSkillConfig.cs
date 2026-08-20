@@ -20,8 +20,8 @@ public class UserSkillConfig : IEntityTypeConfiguration<UserSkill>
 
         builder.HasIndex(x => new
             {
-                x.UserId, 
-                x.SkillId
+                x.UserId
+               
             }).IsUnique();
     }
 }

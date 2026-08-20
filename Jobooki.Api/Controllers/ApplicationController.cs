@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Jobooki.Application.Interfaces;
+using Jobooki.Domain.Common;
 using Jobooki.Persistence.DTOs.Application;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,29 +18,23 @@ public class ApplicationController(IApplicationService applicationService) : Con
     public async Task<IActionResult> Apply(CreateApplicationDto dto)
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
         await applicationService.ApplyAsync(userId, dto);
-
         return Ok();
     }
     
-    [HttpGet("my")]
-    public async Task<IActionResult> MyApplications()
+    [HttpGet("user-applications")]
+    public async Task<IActionResult> GetUserApplications()
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var result = await applicationService.GetMyApplicationsAsync(userId);
-
+        var result = await applicationService.GetUserApplicationsAsync(userId);
         return Ok(result);
     }
     
-    [HttpGet("company")]
-    public async Task<IActionResult> CompanyApplications()
+    [HttpGet("employer-applications")]
+    public async Task<IActionResult> GetEmployerApplications()
     {
         var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-        var result = await applicationService.GetCompanyApplicationsAsync(employerId);
-
+        var result = await applicationService.GetEmployerApplicationsAsync(employerId);
         return Ok(result);
     }
     
@@ -49,22 +44,30 @@ public class ApplicationController(IApplicationService applicationService) : Con
         ChangeApplicationStatusDto dto)
     {
         var employerId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
         await applicationService.ChangeStatusAsync(
             employerId,
             id,
             dto.Status);
-
-        return NoContent();
+        return Ok(ApiResponse<string>.Ok("Success"));
     }
     
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    [HttpPatch("{id:guid}/cancel")]
+    public async Task<IActionResult> Cancel(Guid id)
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        await applicationService.DeleteAsync(userId, id);
+        await applicationService.CancelAsync(userId, id);
 
-        return NoContent();
+        return Ok(ApiResponse<string>.Ok("Success"));
+    }
+    
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetDetails(Guid id)
+    {
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        var result = await applicationService.GetDetailsAsync(userId, id);
+
+        return Ok(ApiResponse<string>.Ok("Success"));
     }
 }

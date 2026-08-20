@@ -28,12 +28,13 @@ public class JwtService : IJwtService
     {
         var claims = new List<Claim>
         {
-            new(JwtRegisteredClaimNames.Sub,user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email,user.Email!),
-            new(ClaimTypes.Name,user.UserName!),
-            new(AppClaims.IsApproved,user.IsApproved.ToString())
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(ClaimTypes.Name, user.UserName!),
+            new(AppClaims.IsApproved, user.IsApproved.ToString())
         };
-
+        
         var roles = await _userManager.GetRolesAsync(user);
 
         foreach (var role in roles)
@@ -52,7 +53,8 @@ public class JwtService : IJwtService
             claims: claims,
             expires: DateTime.UtcNow.AddMinutes(_settings.ExpiresInMinutes),
             signingCredentials: credential);
-
+        
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
+    
 }

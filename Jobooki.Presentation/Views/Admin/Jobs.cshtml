@@ -1,0 +1,114 @@
+@model List<Jobooki.Persistence.DTOs.Admin.AdminJobDto>
+@{
+    ViewData["Title"] = "مدیریت آگهی‌ها";
+}
+
+<div class="page-header">
+    <h1>آگهی‌ها</h1>
+    <p>@Model.Count آگهی</p>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>عنوان آگهی</th>
+                    <th>شرکت</th>
+                    <th>وضعیت</th>
+                    <th>ویژه</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@job.Title</td>
+                        <td>@job.CompanyName</td>
+                        <td>
+                            @if (job.IsDeleted)
+                            {
+                                <span class="badge-status badge-rejected">غیرفعال</span>
+                            }
+                            else
+                            {
+                                <span class="badge-status badge-accepted">فعال</span>
+                            }
+                        </td>
+                        <td>
+                            @if (job.IsFeatured)
+                            {
+                                <span class="badge-status badge-featured">
+                                    <i class="bi bi-star-fill me-1"></i>ویژه
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">—</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                @if (job.IsDeleted)
+                                {
+                                    <form asp-action="ActivateJob" asp-route-id="@job.JobId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success btn-action">
+                                            <i class="bi bi-check-lg me-1"></i>فعال
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="DeactivateJob" asp-route-id="@job.JobId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-action">
+                                            <i class="bi bi-pause me-1"></i>غیرفعال
+                                        </button>
+                                    </form>
+                                }
+                                @if (job.IsFeatured)
+                                {
+                                    <form asp-action="UnFeatureJob" asp-route-id="@job.JobId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-action">
+                                            <i class="bi bi-star-slash me-1"></i>حذف ویژه
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="FeatureJob" asp-route-id="@job.JobId" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-brand btn-action">
+                                            <i class="bi bi-star me-1"></i>ویژه
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-action="DeleteJob" asp-route-id="@job.JobId" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger btn-action"
+                                            onclick="return confirm('آیا از حذف این آگهی مطمئن هستید؟')">
+                                        <i class="bi bi-trash me-1"></i>حذف
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-briefcase"></i></div>
+        <h4>آگهی‌ای ثبت نشده است</h4>
+        <p>آگهی‌های کارفرمایان در این بخش نمایش داده می‌شوند.</p>
+    </div>
+}

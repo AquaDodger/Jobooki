@@ -4,6 +4,6 @@ namespace Jobooki.Application.Interfaces;
 
 public interface ICompanyService
 {
-    Task<CompanyDto> GetCompanyAsync(Guid employerId);
+    Task<CompanyDto> GetCompanyProfileAsync(Guid employerId);
     Task UpdateCompanyAsync(Guid employerId, UpdateCompanyDto dto);
 }

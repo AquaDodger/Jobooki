@@ -1,0 +1,78 @@
+@model List<JobDto>
+@{
+    ViewData["Title"] = "آگهی‌های من";
+}
+
+<div class="page-header d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div>
+        <h1>آگهی‌های من</h1>
+        <p>@Model.Count آگهی ثبت شده</p>
+    </div>
+    <a asp-action="CreateJob" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>آگهی جدید
+    </a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>عنوان</th>
+                    <th>حقوق</th>
+                    <th>نوع همکاری</th>
+                    <th>وضعیت</th>
+                    <th>مهلت</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var job in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@job.Title</td>
+                        <td class="job-salary" style="font-size: 0.85rem;">@DisplayHelper.FormatSalary(job.Salary)</td>
+                        <td><span class="badge-employment @DisplayHelper.EmploymentTypeClass(job.EmploymentType)">@DisplayHelper.EmploymentType(job.EmploymentType)</span></td>
+                        <td>
+                            <span class="badge-status @DisplayHelper.JobStatusBadgeClass(job.Status)">
+                                @DisplayHelper.JobStatus(job.Status)
+                            </span>
+                        </td>
+                        <td class="text-muted">@DisplayHelper.FormatDate(job.Deadline)</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="EditJob" asp-route-id="@job.Id" class="btn btn-outline-primary btn-icon"
+                                   title="ویرایش">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="DeleteJob" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@job.Id"/>
+                                    <button type="submit" class="btn btn-outline-danger btn-icon"
+                                            title="حذف"
+                                            onclick="return confirm('آیا از حذف این آگهی مطمئن هستید؟')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-briefcase"></i></div>
+        <h4>هنوز آگهی‌ای ثبت نکرده‌اید</h4>
+        <p>اولین آگهی شغلی خود را همین حالا منتشر کنید.</p>
+        <a asp-action="CreateJob" class="btn btn-primary mt-2">
+            <i class="bi bi-plus-lg me-1"></i>ثبت اولین آگهی
+        </a>
+    </div>
+}

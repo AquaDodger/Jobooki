@@ -1,0 +1,234 @@
+@using Jobooki.Presentation.Helpers
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isActive = (string c) => controller == c ? "active" : "";
+}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"] - جابوکی</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="~/lib/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/Jobooki.Presentation.styles.css" asp-append-version="true"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark"><i class="bi bi-briefcase-fill"></i></span>
+            جابوکی
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="باز و بسته کردن منو">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link @isActive("Home")" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door me-1"></i>خانه
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @isActive("Jobs")" asp-controller="Jobs" asp-action="Index">
+                        <i class="bi bi-search me-1"></i>جستجوی مشاغل
+                    </a>
+                </li>
+
+                @if (User.IsInRole(AppRoles.JobSeeker))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "JobSeeker" && action == "Applications" ? "active" : "")"
+                           asp-controller="JobSeeker" asp-action="Applications">
+                            <i class="bi bi-file-earmark-text me-1"></i>درخواست‌های من
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "JobSeeker" && action == "Resume" ? "active" : "")"
+                           asp-controller="JobSeeker" asp-action="Resume">
+                            <i class="bi bi-person-vcard me-1"></i>رزومه
+                        </a>
+                    </li>
+                }
+
+                @if (User.IsInRole(AppRoles.Employer))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Employer" && action == "Index" ? "active" : "")"
+                           asp-controller="Employer" asp-action="Index">
+                            <i class="bi bi-speedometer2 me-1"></i>داشبورد
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Employer" && action == "Jobs" ? "active" : "")"
+                           asp-controller="Employer" asp-action="Jobs">
+                            <i class="bi bi-briefcase me-1"></i>آگهی‌ها
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Employer" && action == "Applications" ? "active" : "")"
+                           asp-controller="Employer" asp-action="Applications">
+                            <i class="bi bi-people me-1"></i>درخواست‌ها
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Employer" && action == "Company" ? "active" : "")"
+                           asp-controller="Employer" asp-action="Company">
+                            <i class="bi bi-building me-1"></i>شرکت
+                        </a>
+                    </li>
+                }
+
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Admin" && action == "Index" ? "active" : "")"
+                           asp-controller="Admin" asp-action="Index">
+                            <i class="bi bi-shield-check me-1"></i>داشبورد
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Admin" && action == "Employers" ? "active" : "")"
+                           asp-controller="Admin" asp-action="Employers">
+                            <i class="bi bi-building-check me-1"></i>کارفرمایان
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Admin" && action == "JobSeekers" ? "active" : "")"
+                           asp-controller="Admin" asp-action="JobSeekers">
+                            <i class="bi bi-person-lines-fill me-1"></i>کارجویان
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(controller == "Admin" && action == "Jobs" ? "active" : "")"
+                           asp-controller="Admin" asp-action="Jobs">
+                            <i class="bi bi-list-task me-1"></i>آگهی‌ها
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <ul class="navbar-nav">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-user dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="avatar">
+                                @User.Identity.Name!.Substring(0, 1).ToUpper()
+                            </span>
+                            <span class="d-none d-lg-inline">@User.Identity.Name</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li>
+                                <span class="dropdown-item-text small text-muted">
+                                    <i class="bi bi-person-circle"></i>@User.Identity.Name
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            @if (User.IsInRole(AppRoles.JobSeeker))
+                            {
+                                <li><a class="dropdown-item" asp-controller="JobSeeker" asp-action="Profile"><i class="bi bi-person"></i>پروفایل من</a></li>
+                                <li><a class="dropdown-item" asp-controller="JobSeeker" asp-action="Applications"><i class="bi bi-file-earmark-text"></i>درخواست‌های من</a></li>
+                                <li><a class="dropdown-item" asp-controller="JobSeeker" asp-action="Resume"><i class="bi bi-person-vcard"></i>رزومه</a></li>
+                            }
+                            @if (User.IsInRole(AppRoles.Employer))
+                            {
+                                <li><a class="dropdown-item" asp-controller="Employer" asp-action="Company"><i class="bi bi-building"></i>پروفایل شرکت</a></li>
+                                <li><a class="dropdown-item" asp-controller="Employer" asp-action="Jobs"><i class="bi bi-briefcase"></i>آگهی‌ها</a></li>
+                            }
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline w-100">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-left"></i>خروج از حساب
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Login">
+                            <i class="bi bi-box-arrow-in-left me-1"></i>ورود
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="RegisterJobSeeker">
+                            <i class="bi bi-person-plus me-1"></i>ثبت‌نام
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="py-4">
+    <div class="container">
+        @await Html.PartialAsync("_AlertsPartial")
+        @RenderBody()
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <span class="brand-mark"><i class="bi bi-briefcase-fill"></i></span>
+                    جابوکی
+                </div>
+                <p class="mb-3">
+                    جابوکی پلتفورم کاریابی آنلاین است که کارجویان و کارفرمایان را به هم می‌رساند.
+                    بهترین فرصت‌های شغلی از شرکت‌های معتبر ایران را اینجا پیدا کنید.
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-icon btn-outline-light" aria-label="اینستاگرام"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="btn btn-icon btn-outline-light" aria-label="تلگرام"><i class="bi bi-send"></i></a>
+                    <a href="#" class="btn btn-icon btn-outline-light" aria-label="لینکدین"><i class="bi bi-linkedin"></i></a>
+                    <a href="#" class="btn btn-icon btn-outline-light" aria-label="توئیتر"><i class="bi bi-twitter-x"></i></a>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>دسترسی سریع</h6>
+                <a asp-controller="Home" asp-action="Index">خانه</a><br>
+                <a asp-controller="Jobs" asp-action="Index">جستجوی مشاغل</a><br>
+                <a asp-controller="Account" asp-action="Login">ورود</a><br>
+                <a asp-controller="Account" asp-action="RegisterJobSeeker">ثبت‌نام کارجو</a>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>کارفرمایان</h6>
+                <a asp-controller="Account" asp-action="RegisterEmployer">ثبت‌نام کارفرما</a><br>
+                <a asp-controller="Employer" asp-action="CreateJob">ثبت آگهی</a><br>
+                <a asp-controller="Employer" asp-action="Applications">درخواست‌ها</a><br>
+                <a asp-controller="Employer" asp-action="Company">پروفایل شرکت</a>
+            </div>
+            <div class="col-lg-4">
+                <h6>درباره جابوکی</h6>
+                <a asp-controller="Home" asp-action="Privacy">حریم خصوصی</a><br>
+                <a href="#" class="pe-none">پشتیبانی و تماس با ما</a><br>
+                <a href="#" class="pe-none">قوانین و مقررات</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; @DateTime.Now.Year جابوکی. تمامی حقوق محفوظ است.
+        </div>
+    </div>
+</footer>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

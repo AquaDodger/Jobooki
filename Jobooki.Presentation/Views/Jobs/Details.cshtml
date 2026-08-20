@@ -1,0 +1,136 @@
+@model JobDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var isExpired = Model.Deadline < DateTime.Today;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">خانه</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">مشاغل</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="job-detail-header">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3 flex-wrap">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="@DisplayHelper.CompanyAvatarClass(Model.CompanyName) avatar-lg">
+                        @DisplayHelper.CompanyInitial(Model.CompanyName)
+                    </span>
+                    <div>
+                        <h1 class="fw-bold mb-1" style="font-size: 1.6rem;">@Model.Title</h1>
+                        <div class="job-card-company">
+                            <i class="bi bi-building me-1"></i>@Model.CompanyName
+                        </div>
+                    </div>
+                </div>
+                @if (Model.IsFeatured)
+                {
+                    <span class="featured-badge"><i class="bi bi-star-fill me-1"></i>ویژه</span>
+                }
+            </div>
+
+            <div class="job-card-meta mb-4">
+                <span><i class="bi bi-tag"></i> @Model.CategoryName</span>
+                <span><i class="bi bi-geo-alt"></i> @Model.CityName</span>
+                <span><i class="bi bi-clock"></i> مهلت: @DisplayHelper.FormatDate(Model.Deadline)</span>
+                <span><i class="bi bi-calendar-plus"></i> نوع همکاری: @DisplayHelper.EmploymentType(Model.EmploymentType)</span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <span class="badge-employment @DisplayHelper.EmploymentTypeClass(Model.EmploymentType)">@DisplayHelper.EmploymentType(Model.EmploymentType)</span>
+                <span class="badge-status badge-pending"><i class="bi bi-cash-coin me-1"></i>@DisplayHelper.FormatSalary(Model.Salary)</span>
+                @if (isExpired)
+                {
+                    <span class="badge-status badge-rejected"><i class="bi bi-hourglass-bottom me-1"></i>مهلت گذشته</span>
+                }
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="fw-bold mb-3"><i class="bi bi-file-text text-brand me-1"></i>شرح شغل</h5>
+            <div class="text-muted" style="white-space: pre-line; line-height: 1.9; font-size: 0.95rem;">@Model.Description</div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 job-detail-sidebar">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-brand me-1"></i>اطلاعات آگهی</h5>
+                <ul class="info-list mb-4">
+                    <li>
+                        <i class="bi bi-building"></i>
+                        <div>
+                            <div class="text-muted small">شرکت</div>
+                            <strong>@Model.CompanyName</strong>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-geo-alt"></i>
+                        <div>
+                            <div class="text-muted small">محل کار</div>
+                            <strong>@(Model.CityName ?? "—")</strong>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-pin-map"></i>
+                        <div>
+                            <div class="text-muted small">آدرس</div>
+                            <strong>@(Model.BranchAddress ?? "—")</strong>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar-event"></i>
+                        <div>
+                            <div class="text-muted small">مهلت ثبت‌نام</div>
+                            <strong>@DisplayHelper.FormatDate(Model.Deadline)</strong>
+                        </div>
+                    </li>
+                </ul>
+
+                @if (isExpired)
+                {
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-hourglass-split me-1"></i>مهلت ارسال درخواست برای این آگهی به پایان رسیده است.
+                    </div>
+                }
+                else if (Model.CanApply)
+                {
+                    if (Model.HasApplied)
+                    {
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-check-circle-fill me-1"></i>شما قبلاً برای این شغل درخواست داده‌اید.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Apply" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="jobId" value="@Model.Id"/>
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="bi bi-send me-1"></i>ارسال درخواست
+                            </button>
+                        </form>
+                    }
+                }
+                else if (!User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary w-100 py-2">
+                        <i class="bi bi-box-arrow-in-left me-1"></i>ورود برای ارسال درخواست
+                    </a>
+                    <p class="text-muted small text-center mt-3 mb-0">
+                        اگر حساب ندارید،
+                        <a asp-controller="Account" asp-action="RegisterJobSeeker">ثبت‌نام کنید</a>.
+                    </p>
+                }
+
+                <a asp-action="Index" class="btn btn-link w-100 mt-3 text-muted">
+                    <i class="bi bi-arrow-right me-1"></i>بازگشت به لیست مشاغل
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

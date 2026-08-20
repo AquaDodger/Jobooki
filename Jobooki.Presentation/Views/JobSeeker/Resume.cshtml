@@ -1,0 +1,87 @@
+@model ResumeViewModel
+@{
+    ViewData["Title"] = "رزومه";
+}
+
+<div class="page-header">
+    <h1>رزومه من</h1>
+    <p>رزومه خود را آپلود یا ویرایش کنید تا هنگام درخواست برای مشاغل استفاده شود</p>
+</div>
+
+<div class="form-card-wide">
+    <div class="card">
+        <div class="card-header fw-bold">
+            <i class="bi bi-person-vcard text-brand me-1"></i>رزومه
+        </div>
+        <div class="card-body p-4">
+            @if (Model.HasResume)
+            {
+                <div class="alert alert-success d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+                    <div>
+                        <strong>رزومه شما ثبت شده است.</strong>
+                        <div class="small">می‌توانید آن را ویرایش یا حذف کنید.</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info d-flex align-items-center">
+                    <i class="bi bi-info-circle fs-5 me-2"></i>
+                    <div>
+                        <strong>برای ارسال درخواست استخدام، ابتدا رزومه ثبت کنید.</strong>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Resume" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="مثلاً: برنامه‌نویس ارشد و توسعه‌دهنده وب"/>
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Summary" class="form-label"></label>
+                    <textarea asp-for="Summary" class="form-control" rows="5"
+                              placeholder="خلاصه‌ای از مهارت‌ها، تجربیات و تحصیلات خود بنویسید..."></textarea>
+                    <span asp-validation-for="Summary" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="File" class="form-label"></label>
+                    <input asp-for="File" class="form-control" type="file" accept=".pdf,.doc,.docx"/>
+                    <div class="form-text">
+                        <i class="bi bi-file-earmark me-1"></i>فرمت‌های مجاز: PDF, DOC, DOCX
+                        @if (Model.HasResume)
+                        {
+                            <text>— برای حفظ فایل قبلی، بدون انتخاب فایل ذخیره کنید.</text>
+                        }
+                    </div>
+                    <span asp-validation-for="File" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload me-1"></i>@(Model.HasResume ? "به‌روزرسانی رزومه" : "آپلود رزومه")
+                    </button>
+                    @if (Model.HasResume)
+                    {
+                        <button type="submit" formaction="@Url.Action("DeleteResume")" formmethod="post"
+                                class="btn btn-outline-danger"
+                                onclick="return confirm('آیا از حذف رزومه مطمئن هستید؟')">
+                            <i class="bi bi-trash me-1"></i>حذف رزومه
+                        </button>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

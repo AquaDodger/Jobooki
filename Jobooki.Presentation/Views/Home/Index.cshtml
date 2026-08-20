@@ -1,0 +1,211 @@
+@{
+    ViewData["Title"] = "خانه";
+    var featuredJobs = ViewBag.FeaturedJobs as List<JobListDto> ?? [];
+    var totalJobs = (int)(ViewBag.TotalJobs ?? 0);
+    var categories = ViewBag.Categories as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? [];
+    var cities = ViewBag.Cities as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> ?? [];
+    var employersCount = (int)(ViewBag.EmployersCount ?? 0);
+}
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container text-center">
+        <span class="hero-badge">
+            <i class="bi bi-lightning-charge-fill"></i>
+            سامانه آنلاین کاریابی جابوکی
+        </span>
+        <h1>شغل رویایی خود را همین حالا پیدا کنید</h1>
+        <p class="hero-sub">
+            هزاران فرصت شغلی از بهترین شرکت‌های ایران، با فیلترهای هوشمند و به‌روزترین آگهی‌ها
+        </p>
+
+        <form class="hero-search row g-2" asp-controller="Jobs" asp-action="Index" method="get">
+            <div class="col-md-5">
+                <input type="text" name="Title" class="form-control" placeholder="عنوان شغل، مهارت یا شرکت..."
+                       aria-label="عنوان شغل">
+            </div>
+            <div class="d-none d-md-block search-divider"></div>
+            <div class="col-md-3">
+                <select name="CategoryId" class="form-select">
+                    <option value="">همه دسته‌بندی‌ها</option>
+                    @foreach (var item in categories)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="d-none d-md-block search-divider"></div>
+            <div class="col-md-2">
+                <select name="CityId" class="form-select">
+                    <option value="">همه شهرها</option>
+                    @foreach (var item in cities)
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search me-1"></i>جستجو
+                </button>
+            </div>
+        </form>
+
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="hero-stat-value">@totalJobs.ToString("N0")</div>
+                <div class="hero-stat-label">آگهی فعال</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value">@employersCount.ToString("N0")</div>
+                <div class="hero-stat-label">شرکت معتبر</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value"><i class="bi bi-people-fill"></i></div>
+                <div class="hero-stat-label">کارجویان فعال</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Featured jobs -->
+    <section class="section reveal">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title">
+                    <span class="accent-bar"></span>آخرین فرصت‌های شغلی
+                </h2>
+                <p class="section-sub">جدیدترین آگهی‌های منتشر شده توسط کارفرمایان</p>
+            </div>
+            <a asp-controller="Jobs" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                مشاهده همه <i class="bi bi-arrow-left me-1"></i>
+            </a>
+        </div>
+
+        @if (featuredJobs.Any())
+        {
+            var cardIndex = 0;
+            <div class="row g-3">
+                @foreach (var job in featuredJobs)
+                {
+                    var delay = (cardIndex++ % 6) * 70;
+                    <div class="col-md-6 col-lg-4 reveal" style="transition-delay: @(delay)ms">
+                        <a asp-controller="Jobs" asp-action="Details" asp-route-id="@job.Id" class="job-card">
+                            <div class="card">
+                                <div class="job-card-body">
+                                    <div class="job-card-top">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="@DisplayHelper.CompanyAvatarClass(job.CompanyName)">
+                                                @DisplayHelper.CompanyInitial(job.CompanyName)
+                                            </span>
+                                            <div>
+                                                <div class="job-card-title">@job.Title</div>
+                                                <div class="job-card-company">@job.CompanyName</div>
+                                            </div>
+                                        </div>
+                                    </div>
+<div class="job-card-meta">
+                                        <span><i class="bi bi-geo-alt"></i> @job.City</span>
+                                        @if (!string.IsNullOrEmpty(job.BranchName))
+                                        {
+                                            <span><i class="bi bi-building me-1"></i> @job.BranchName</span>
+                                        }
+                                        <span><i class="bi bi-clock"></i> مهلت: @DisplayHelper.FormatDate(job.Deadline)</span>
+                                    </div>
+                                    <div class="job-card-footer">
+                                        <span class="badge-employment @DisplayHelper.EmploymentTypeClass(job.EmploymentType)">@DisplayHelper.EmploymentType(job.EmploymentType)</span>
+                                        <span class="job-salary">
+                                            <small>حقوق</small> @DisplayHelper.FormatSalary(job.Salary)
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="bi bi-briefcase"></i></div>
+                <h4>هنوز آگهی فعالی ثبت نشده</h4>
+                <p>به زودی فرصت‌های شغلی جدید اضافه خواهند شد. برای کارفرمایان، انتشار آگهی کاملاً رایگان است.</p>
+                <a asp-controller="Account" asp-action="RegisterEmployer" class="btn btn-primary">
+                    <i class="bi bi-building-add me-1"></i>ثبت‌نام کارفرما
+                </a>
+            </div>
+        }
+    </section>
+
+    <!-- Categories -->
+    @if (categories.Any())
+    {
+        <section class="section reveal">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">
+                        <span class="accent-bar"></span>جستجو بر اساس دسته‌بندی
+                    </h2>
+                    <p class="section-sub">موضوع شغلی مورد علاقه خود را انتخاب کنید</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                @foreach (var item in categories.Take(8))
+                {
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a class="category-chip w-100" asp-controller="Jobs" asp-action="Index" asp-route-CategoryId="@item.Value">
+                            <i class="bi bi-tags"></i>
+                            <span>@item.Text</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- How it works -->
+    <section class="section reveal">
+        <div class="section-head justify-content-center text-center">
+            <div>
+                <h2 class="section-title justify-content-center">
+                    <span class="accent-bar"></span>چگونه جابوکی کار می‌کند؟
+                </h2>
+                <p class="section-sub">در سه قدم ساده، به شغل یا نیروی موردنظر خود برسید</p>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-icon"><i class="bi bi-person-plus"></i></div>
+                    <h5>ساخت حساب کاربری</h5>
+                    <p>در کمتر از یک دقیقه به عنوان کارجو یا کارفرما ثبت‌نام کنید.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-icon"><i class="bi bi-search"></i></div>
+                    <h5>جستجو یا انتشار آگهی</h5>
+                    <p>کارجویان شغل مناسب را پیدا کنند و کارفرمایان آگهی منتشر کنند.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-icon"><i class="bi bi-rocket-takeoff"></i></div>
+                    <h5>شروع همکاری</h5>
+                    <p>درخواست‌ها را پیگیری کنید و بهترین همکاری را رقم بزنید.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-banner reveal">
+        <h2>دنبال نیروی متخصص هستید؟</h2>
+        <p>همین حالا آگهی استخدام خود را منتشر کنید و به هزاران کارجوی فعال دسترسی پیدا کنید.</p>
+        <a asp-controller="Account" asp-action="RegisterEmployer" class="btn btn-light btn-lg">
+            <i class="bi bi-building-add me-2"></i>ثبت‌نام کارفرمایان
+        </a>
+    </section>
+</div>

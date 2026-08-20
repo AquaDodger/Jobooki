@@ -29,6 +29,13 @@ public class Company : BaseEntity
     
     public override void Validate()
     {
-        
+        if (string.IsNullOrWhiteSpace(Name))
+            throw new ArgumentException("Company name is required.");
+
+        if (string.IsNullOrWhiteSpace(Description))
+            throw new ArgumentException("Description is required.");
+
+        if (string.IsNullOrWhiteSpace(PhoneNumber))
+            throw new ArgumentException("Phone number is required.");
     }
 }

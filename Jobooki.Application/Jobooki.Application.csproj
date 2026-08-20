@@ -7,9 +7,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Jobooki.Domain\Jobooki.Domain.csproj" />
-      <ProjectReference Include="..\Jobooki.Infrastructure\Jobooki.Infrastructure.csproj" />
-      <ProjectReference Include="..\Jobooki.Persistence\Jobooki.Persistence.csproj" />
+        <ProjectReference Include="..\Jobooki.Domain\Jobooki.Domain.csproj" />
+        <ProjectReference Include="..\Jobooki.Persistence\Jobooki.Persistence.csproj" />
     </ItemGroup>
 
 </Project>
+
+
+

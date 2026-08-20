@@ -1,11 +1,13 @@
-﻿using Jobooki.Domain.Constants;
+﻿using System.Text.RegularExpressions;
+using Jobooki.Domain.Common;
+using Jobooki.Domain.Constants;
 using Jobooki.Domain.Enums;
 using Jobooki.Domain.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 namespace Jobooki.Domain.Entities;
 
-public sealed class User : IdentityUser<Guid>, IAuditableEntity
+public sealed class User : IdentityUser<Guid>, IAuditableEntity, ISoftDelete
 {
     public User()
     {
@@ -32,10 +34,7 @@ public sealed class User : IdentityUser<Guid>, IAuditableEntity
         Validate();
     }
 
-    public User(string dtoFirstName, string dtoLastName, string dtoEmail, string dtoPhoneNumber) 
-    {
-        throw new NotImplementedException();
-    }
+    
 
     public string FirstName { get; set; }
     public string LastName { get; set; }
@@ -55,6 +54,7 @@ public sealed class User : IdentityUser<Guid>, IAuditableEntity
     public List<Application> Applications { get; private set; } = new();
     public List<UserSkill> UserSkills { get; private set; } = new();
     public List<Notification> Notifications { get; private set; } = new();
+    public List<RefreshToken> RefreshTokens { get; set; } = new();
     public Guid? CompanyId { get; set; }
     public Company? Company { get; set; }
 
@@ -71,5 +71,25 @@ public sealed class User : IdentityUser<Guid>, IAuditableEntity
         
         if (PhoneNumber.Length != 11)
             throw new ArgumentException("Invalid phone number.");
+       
+
+        if (FirstName.Length > 100)
+            throw new ArgumentException("First name is too long.");
+
+        if (string.IsNullOrWhiteSpace(LastName))
+            throw new ArgumentException("Last name is required.");
+
+        if (LastName.Length > 100)
+            throw new ArgumentException("Last name is too long.");
+
+        if (string.IsNullOrWhiteSpace(Email))
+            throw new ArgumentException("Email is required.");
+        
+
+        if (!Regex.IsMatch(PhoneNumber, @"^09\d{9}$"))
+            throw new ArgumentException("Phone number is invalid.");
+
+        if (BirthDate > DateOnly.FromDateTime(DateTime.Today))
+            throw new ArgumentException("Birth date is invalid.");
     }
 }
